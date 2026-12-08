@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>26Blabマルシェ 収支シミュレーター</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+
+      --revenue: #059669;
+      --revenue-soft: #ecfdf5;
+      --revenue-border: #a7f3d0;
+
+      --expense: #d97706;
+      --expense-soft: #fffbeb;
+      --expense-border: #fde68a;
+
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 48px;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .save-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--revenue);
+      background: var(--revenue-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+
+    .btn-danger-outline {
+      color: var(--danger);
+      border-color: var(--danger-border);
+      background: var(--surface);
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    .btn-sm {
+      font-size: 12px;
+      padding: 6px 10px;
+    }
+
+    .btn-icon {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 6px;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Summary Dashboard */
+    .summary-section {
+      margin-bottom: 24px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .summary-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .summary-card.card-revenue::before {
+      background: var(--revenue);
+    }
+
+    .summary-card.card-expense::before {
+      background: var(--expense);
+    }
+
+    .summary-card.card-balance.is-surplus {
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+      border-color: var(--primary-border);
+    }
+
+    .summary-card.card-balance.is-surplus::before {
+      background: var(--primary);
+    }
+
+    .summary-card.card-balance.is-deficit {
+      background: linear-gradient(180deg, #fef2f2 0%, #ffffff 100%);
+      border-color: var(--danger-border);
+    }
+
+    .summary-card.card-balance.is-deficit::before {
+      background: var(--danger);
+    }
+
+    .summary-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .summary-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .tag-revenue {
+      background: var(--revenue-soft);
+      color: var(--revenue);
+    }
+
+    .tag-expense {
+      background: var(--expense-soft);
+      color: var(--expense);
+    }
+
+    .tag-surplus {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .tag-deficit {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .summary-amount {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .card-revenue .summary-amount {
+      color: var(--revenue);
+    }
+
+    .card-expense .summary-amount {
+      color: var(--expense);
+    }
+
+    .card-balance.is-surplus .summary-amount {
+      color: var(--primary);
+    }
+
+    .card-balance.is-deficit .summary-amount {
+      color: var(--danger);
+    }
+
+    .summary-yen {
+      font-size: 16px;
+      font-weight: 600;
+      margin-left: 3px;
+    }
+
+    .summary-meta {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Progress Bar Card */
+    .ratio-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ratio-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .ratio-title {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .ratio-value {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .ratio-value.safe { color: var(--revenue); }
+    .ratio-value.warn { color: var(--expense); }
+    .ratio-value.over { color: var(--danger); }
+
+    .progress-track {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease, background-color 0.25s ease;
+      width: 0%;
+    }
+
+    .progress-fill.safe { background: linear-gradient(90deg, #10b981, #059669); }
+    .progress-fill.warn { background: linear-gradient(90deg, #f59e0b, #d97706); }
+    .progress-fill.over { background: linear-gradient(90deg, #ef4444, #dc2626); }
+
+    .ratio-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Global Warning Banner */
+    .alert-banner {
+      display: none;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: #991b1b;
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alert-banner.visible {
+      display: flex;
+    }
+
+    /* Main 2-Column Layout */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .column-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+      margin-bottom: -8px;
+    }
+
+    .section-heading h2 {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-revenue { background: var(--revenue); }
+    .dot-expense { background: var(--expense); }
+
+    .section-heading .section-total {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* Panel Cards */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .panel-subtotal {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .panel-subtotal.revenue-text { color: var(--revenue); }
+    .panel-subtotal.expense-text { color: var(--expense); }
+
+    .panel-body {
+      padding: 16px 18px;
+    }
+
+    /* Item Rows (Sponsor / Booth / Attendee) */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .item-row {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      background: var(--surface);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .item-row.over-limit {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .item-name-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .item-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .item-price-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Limit Badges */
+    .limit-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .limit-ok {
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .limit-full {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .limit-over {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .limit-alert-msg {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--danger);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Controls */
+    .item-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .stepper-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s;
+      user-select: none;
+    }
+
+    .stepper-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .stepper-btn:active {
+      background: #cbd5e1;
+    }
+
+    .stepper-input {
+      width: 58px;
+      height: 34px;
+      border: none;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      text-align: center;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+    }
+
+    .stepper-input:focus {
+      background: #f8fafc;
+    }
+
+    .unit-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-left: -6px;
+    }
+
+    .row-subtotal {
+      min-width: 96px;
+      text-align: right;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-action {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .icon-action:hover {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+
+    .icon-action.delete:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Inline Sponsor Editor */
+    .sponsor-edit-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 0.8fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-group label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .text-input,
+    .number-input {
+      width: 100%;
+      height: 36px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .text-input:focus,
+    .number-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .number-input {
+      text-align: right;
+      font-weight: 600;
+    }
+
+    /* Info Strip (Booth / Table summary) */
+    .info-strip {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .info-metric {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 13px;
+      color: #1e3a8a;
+    }
+
+    .info-metric strong {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* Add Sponsor Form */
+    .add-panel {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .add-sponsor-form {
+      margin-top: 10px;
+      padding: 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      display: none;
+    }
+
+    .add-sponsor-form.open {
+      display: block;
+    }
+
+    .add-form-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 0.8fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .add-form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Expense Controls */
+    .catering-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .yen-input-box {
+      position: relative;
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .yen-input-box .number-input {
+      padding-right: 30px;
+      font-size: 16px;
+      height: 42px;
+    }
+
+    .yen-suffix {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .quick-adjust {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .expense-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .expense-row {
+      display: grid;
+      grid-template-columns: 1fr 140px 32px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .expense-row .yen-input-box {
+      min-width: 0;
+    }
+
+    .expense-row .yen-input-box .number-input {
+      height: 36px;
+      font-size: 14px;
+    }
+
+    .panel-footer-action {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hint-text {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-amount {
+        font-size: 28px;
+      }
+
+      .container {
+        padding: 14px;
+      }
+
+      .header-inner {
+        padding: 12px 14px;
+      }
+
+      .add-form-grid,
+      .sponsor-edit-box {
+        grid-template-columns: 1fr;
+      }
+
+      .expense-row {
+        grid-template-columns: 1fr 120px 30px;
+      }
+
+      .item-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">26B</div>
+        <div>
+          <div class="brand-title">26Blabマルシェ 収支シミュレーター</div>
+          <div class="brand-sub">
+            <span>リアルタイム自動計算</span>
+            <span class="save-status" id="saveStatus">● 自動保存済み</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-primary" id="btnCopyText">📋 内訳をコピー</button>
+        <button type="button" class="btn" id="btnExportCsv">⬇ CSV出力</button>
+        <button type="button" class="btn btn-danger-outline" id="btnReset">↺ 初期状態にリセット</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Top Summary Cards -->
+    <section class="summary-section" aria-label="収支サマリー">
+      <div class="summary-grid">
+        <div class="summary-card card-revenue">
+          <div class="summary-label">
+            <span>総収益（見込み・確定合計）</span>
+            <span class="summary-tag tag-revenue">収入</span>
+          </div>
+          <div class="summary-amount num">
+            <span id="totalRevenueDisplay">0</span><span class="summary-yen">円</span>
+          </div>
+          <div class="summary-meta num" id="revenueBreakdownMeta">
+            協賛 0円 / 出展 0円 / 参加費 0円
+          </div>
+        </div>
+
+        <div class="summary-card card-expense">
+          <div class="summary-label">
+            <span>総費用（支出合計）</span>
+            <span class="summary-tag tag-expense">支出</span>
+          </div>
+          <div class="summary-amount num">
+            <span id="totalExpenseDisplay">0</span><span class="summary-yen">円</span>
+          </div>
+          <div class="summary-meta num" id="expenseBreakdownMeta">
+            ケータリング 0円 / 諸備品 0円 / その他 0円
+          </div>
+        </div>
+
+        <div class="summary-card card-balance is-surplus" id="balanceCard">
+          <div class="summary-label">
+            <span>最終収支（残り自由に使えるお金）</span>
+            <span class="summary-tag tag-surplus" id="balanceBadge">黒字</span>
+          </div>
+          <div class="summary-amount num">
+            <span id="netBalanceDisplay">0</span><span class="summary-yen">円</span>
+          </div>
+          <div class="summary-meta" id="balanceMeta">
+            総収益 − 総費用
+          </div>
+        </div>
+      </div>
+
+      <!-- Budget Utilization Bar -->
+      <div class="ratio-card">
+        <div class="ratio-header">
+          <span class="ratio-title">予算消化率（総収益に対する総費用の割合）</span>
+          <span class="ratio-value safe num" id="ratioPercentDisplay">0.0%</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="ratioBarTrack">
+          <div class="progress-fill safe" id="ratioBarFill"></div>
+        </div>
+        <div class="ratio-footer">
+          <span id="ratioStatusText">収益に対する費用の割合を表示します</span>
+          <span class="num" id="ratioDetailText">支出 0円 / 収益 0円</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Limit Exceeded Warning Banner -->
+    <div class="alert-banner" id="globalLimitAlert" role="alert">
+      <span>⚠️</span>
+      <span id="globalLimitAlertText">上限社数を超えている協賛プランがあります。件数をご確認ください。</span>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="workspace-grid">
+      <!-- Left Column: Revenue -->
+      <div class="column-stack">
+        <div class="section-heading">
+          <h2><span class="dot dot-revenue"></span>収益の部</h2>
+          <span class="section-total num" style="color: var(--revenue);" id="revenueSectionTotal">合計 0円</span>
+        </div>
+
+        <!-- ① 協賛プラン収益 -->
+        <section class="panel" aria-label="協賛プラン収益">
+          <div class="panel-header">
+            <h3 class="panel-title">① 協賛プラン収益</h3>
+            <span class="panel-subtotal revenue-text num" id="sponsorSubtotal">0円</span>
+          </div>
+          <div class="panel-body">
+            <div class="item-list" id="sponsorList"></div>
+
+            <div class="add-panel">
+              <button type="button" class="btn btn-sm" id="btnToggleAddSponsor">＋ 新しい協賛メニューを追加</button>
+              <form class="add-sponsor-form" id="addSponsorForm">
+                <div class="add-form-grid">
+                  <div class="field-group">
+                    <label for="newSponsorName">協賛メニュー名</label>
+                    <input type="text" id="newSponsorName" class="text-input" placeholder="例：パンフレット広告枠" required />
+                  </div>
+                  <div class="field-group">
+                    <label for="newSponsorPrice">単価（円）</label>
+                    <input type="number" id="newSponsorPrice" class="number-input" min="0" step="500" placeholder="10000" required />
+                  </div>
+                  <div class="field-group">
+                    <label for="newSponsorLimit">上限社数（空欄＝無制限）</label>
+                    <input type="number" id="newSponsorLimit" class="number-input" min="1" step="1" placeholder="なし" />
+                  </div>
+                </div>
+                <div class="add-form-actions">
+                  <button type="button" class="btn btn-sm" id="btnCancelAddSponsor">キャンセル</button>
+                  <button type="submit" class="btn btn-primary btn-sm">メニューを追加</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ② 出展費収益（長机プラン別） -->
+        <section class="panel" aria-label="出展費収益">
+          <div class="panel-header">
+            <h3 class="panel-title">② 出展費収益（長机プラン別）</h3>
+            <span class="panel-subtotal revenue-text num" id="boothSubtotal">0円</span>
+          </div>
+          <div class="panel-body">
+            <div class="item-list" id="boothList"></div>
+            <div class="info-strip">
+              <div class="info-metric">
+                <span>合計出展者（ブース）数：</span>
+                <strong class="num" id="totalBoothsCount">0</strong>
+                <span>ブース</span>
+              </div>
+              <div class="info-metric">
+                <span>必要な長机の総数：</span>
+                <strong class="num" id="totalTablesCount">0</strong>
+                <span>台</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ③ 参加費収益 -->
+        <section class="panel" aria-label="参加費収益">
+          <div class="panel-header">
+            <h3 class="panel-title">③ 参加費収益</h3>
+            <span class="panel-subtotal revenue-text num" id="attendeeSubtotal">0円</span>
+          </div>
+          <div class="panel-body">
+            <div class="item-list" id="attendeeList"></div>
+            <div class="info-strip" style="background: var(--surface-subtle); border-color: var(--border);">
+              <div class="info-metric" style="color: var(--text-secondary);">
+                <span>見込み参加人数合計：</span>
+                <strong class="num" style="color: var(--text);" id="totalAttendeesCount">0</strong>
+                <span>名</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Expenses -->
+      <div class="column-stack">
+        <div class="section-heading">
+          <h2><span class="dot dot-expense"></span>費用の部</h2>
+          <span class="section-total num" style="color: var(--expense);" id="expenseSectionTotal">合計 0円</span>
+        </div>
+
+        <!-- 1. ケータリング費用 -->
+        <section class="panel" aria-label="ケータリング費用">
+          <div class="panel-header">
+            <h3 class="panel-title">1. ケータリング費用</h3>
+            <span class="panel-subtotal expense-text num" id="cateringSubtotal">240,000円</span>
+          </div>
+          <div class="panel-body">
+            <div class="catering-input-wrap">
+              <div class="yen-input-box">
+                <input type="number" id="cateringInput" class="number-input num" min="0" step="1000" value="240000" aria-label="ケータリング費用" />
+                <span class="yen-suffix">円</span>
+              </div>
+              <div class="quick-adjust">
+                <button type="button" class="btn btn-sm" data-catering-delta="-10000">−1万</button>
+                <button type="button" class="btn btn-sm" data-catering-delta="10000">＋1万</button>
+              </div>
+            </div>
+            <p class="hint-text" style="margin-top: 8px;">初期目安：240,000円（金額は自由に調整できます）</p>
+          </div>
+        </section>
+
+        <!-- 2. 諸備品購入費 -->
+        <section class="panel" aria-label="諸備品購入費">
+          <div class="panel-header">
+            <h3 class="panel-title">2. 諸備品購入費</h3>
+            <span class="panel-subtotal expense-text num" id="suppliesSubtotal">0円</span>
+          </div>
+          <div class="panel-body">
+            <div class="expense-rows" id="suppliesList"></div>
+            <div class="panel-footer-action">
+              <button type="button" class="btn btn-sm" id="btnAddSupply">＋ 品目を追加</button>
+              <span class="hint-text" id="suppliesCountHint">2行</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. その他費用 -->
+        <section class="panel" aria-label="その他費用">
+          <div class="panel-header">
+            <h3 class="panel-title">3. その他費用</h3>
+            <span class="panel-subtotal expense-text num" id="othersSubtotal">0円</span>
+          </div>
+          <div class="panel-body">
+            <div class="expense-rows" id="othersList"></div>
+            <div class="panel-footer-action">
+              <button type="button" class="btn btn-sm" id="btnAddOther">＋ 項目を追加</button>
+              <span class="hint-text" id="othersCountHint">2行</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "26blab_marche_budget_v1";
+
+      function createDefaultState() {
+        return {
+          sponsors: [
+            { id: "sp-cm30", name: "デジタルサイネージCM広告（30秒CM枠）", price: 20000, count: 0, limit: 4 },
+            { id: "sp-cm60", name: "デジタルサイネージCM広告（1分CM枠）", price: 30000, count: 0, limit: 2 },
+            { id: "sp-poster", name: "ポスター掲示", price: 10000, count: 0, limit: null },
+            { id: "sp-banner-l", name: "バナー広告（大サイズ）", price: 10000, count: 0, limit: null },
+            { id: "sp-banner-m", name: "バナー広告（中サイズ）", price: 5000, count: 0, limit: null },
+            { id: "sp-banner-s", name: "バナー広告（小サイズ）", price: 3000, count: 0, limit: null }
+          ],
+          booths: [
+            { id: "booth-1", name: "出展プラン（長机1個）", price: 5000, tablesPerBooth: 1, count: 0 },
+            { id: "booth-2", name: "出展プラン（長机2個）", price: 10000, tablesPerBooth: 2, count: 0 }
+          ],
+          attendees: [
+            { id: "att-student", name: "学生参加費", price: 500, count: 0 },
+            { id: "att-adult", name: "社会人参加費", price: 2000, count: 0 }
+          ],
+          catering: 240000,
+          supplies: [
+            { id: "sup-1", name: "", amount: 0 },
+            { id: "sup-2", name: "", amount: 0 }
+          ],
+          others: [
+            { id: "oth-1", name: "", amount: 0 },
+            { id: "oth-2", name: "", amount: 0 }
+          ]
+        };
+      }
+
+      let state = loadState();
+      let editingSponsorId = null;
+      let toastTimer = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.sponsors) || !Array.isArray(parsed.booths) || !Array.isArray(parsed.attendees)) {
+            return createDefaultState();
+          }
+          return {
+            sponsors: parsed.sponsors,
+            booths: parsed.booths,
+            attendees: parsed.attendees,
+            catering: Number.isFinite(Number(parsed.catering)) ? Math.max(0, Number(parsed.catering)) : 240000,
+            supplies: Array.isArray(parsed.supplies) && parsed.supplies.length ? parsed.supplies : createDefaultState().supplies,
+            others: Array.isArray(parsed.others) && parsed.others.length ? parsed.others : createDefaultState().others
+          };
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const status = document.getElementById("saveStatus");
+          status.textContent = "● 自動保存済み";
+        } catch (e) {
+          // Ignore storage quota errors
+        }
+      }
+
+      function formatYen(num) {
+        return Math.round(num).toLocaleString("ja-JP");
+      }
+
+      function toNonNegativeInt(val) {
+        const n = parseInt(val, 10);
+        return Number.isNaN(n) || n < 0 ? 0 : n;
+      }
+
+      function uid(prefix) {
+        return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2600);
+      }
+
+      // Compute all totals
+      function computeSummary() {
+        const sponsorSubtotal = state.sponsors.reduce((sum, item) => sum + item.price * item.count, 0);
+        const boothSubtotal = state.booths.reduce((sum, item) => sum + item.price * item.count, 0);
+        const attendeeSubtotal = state.attendees.reduce((sum, item) => sum + item.price * item.count, 0);
+        const totalRevenue = sponsorSubtotal + boothSubtotal + attendeeSubtotal;
+
+        const totalBooths = state.booths.reduce((sum, item) => sum + item.count, 0);
+        const totalTables = state.booths.reduce((sum, item) => sum + item.count * item.tablesPerBooth, 0);
+        const totalAttendees = state.attendees.reduce((sum, item) => sum + item.count, 0);
+
+        const cateringSubtotal = toNonNegativeInt(state.catering);
+        const suppliesSubtotal = state.supplies.reduce((sum, item) => sum + toNonNegativeInt(item.amount), 0);
+        const othersSubtotal = state.others.reduce((sum, item) => sum + toNonNegativeInt(item.amount), 0);
+        const totalExpense = cateringSubtotal + suppliesSubtotal + othersSubtotal;
+
+        const netBalance = totalRevenue - totalExpense;
+        const overLimitSponsors = state.sponsors.filter(
+          (item) => item.limit !== null && item.limit !== undefined && item.count > item.limit
+        );
+
+        return {
+          sponsorSubtotal,
+          boothSubtotal,
+          attendeeSubtotal,
+          totalRevenue,
+          totalBooths,
+          totalTables,
+          totalAttendees,
+          cateringSubtotal,
+          suppliesSubtotal,
+          othersSubtotal,
+          totalExpense,
+          netBalance,
+          overLimitSponsors
+        };
+      }
+
+      // Render Summary & Subtotals (fast update without losing input focus)
+      function updateCalculationsOnly() {
+        const s = computeSummary();
+
+        // Top Summary Cards
+        document.getElementById("totalRevenueDisplay").textContent = formatYen(s.totalRevenue);
+        document.getElementById("revenueBreakdownMeta").textContent =
+          `協賛 ${formatYen(s.sponsorSubtotal)}円 / 出展 ${formatYen(s.boothSubtotal)}円 / 参加費 ${formatYen(s.attendeeSubtotal)}円`;
+
+        document.getElementById("totalExpenseDisplay").textContent = formatYen(s.totalExpense);
+        document.getElementById("expenseBreakdownMeta").textContent =
+          `ケータリング ${formatYen(s.cateringSubtotal)}円 / 諸備品 ${formatYen(s.suppliesSubtotal)}円 / その他 ${formatYen(s.othersSubtotal)}円`;
+
+        const balanceCard = document.getElementById("balanceCard");
+        const balanceBadge = document.getElementById("balanceBadge");
+        const netBalanceDisplay = document.getElementById("netBalanceDisplay");
+        const balanceMeta = document.getElementById("balanceMeta");
+
+        const isSurplus = s.netBalance >= 0;
+        balanceCard.classList.toggle("is-surplus", isSurplus);
+        balanceCard.classList.toggle("is-deficit", !isSurplus);
+        balanceBadge.className = "summary-tag " + (isSurplus ? "tag-surplus" : "tag-deficit");
+        balanceBadge.textContent = isSurplus ? (s.netBalance === 0 ? "収支均衡" : "黒字") : "赤字";
+        netBalanceDisplay.textContent = (s.netBalance > 0 ? "+" : "") + formatYen(s.netBalance);
+        balanceMeta.textContent = isSurplus
+          ? "黒字見込み（自由に使える予算が残ります）"
+          : `予算不足：あと ${formatYen(Math.abs(s.netBalance))}円 の収益増または費用削減が必要です`;
+
+        // Budget Utilization Bar
+        const ratioPercentDisplay = document.getElementById("ratioPercentDisplay");
+        const ratioBarFill = document.getElementById("ratioBarFill");
+        const ratioBarTrack = document.getElementById("ratioBarTrack");
+        const ratioStatusText = document.getElementById("ratioStatusText");
+        const ratioDetailText = document.getElementById("ratioDetailText");
+
+        let ratio = 0;
+        let ratioLabel = "0.0%";
+        let barWidth = 0;
+        let level = "safe";
+        let statusMsg = "";
+
+        if (s.totalRevenue === 0 && s.totalExpense === 0) {
+          ratioLabel = "0.0%";
+          barWidth = 0;
+          level = "safe";
+          statusMsg = "収益・費用を入力すると予算消化率が表示されます";
+        } else if (s.totalRevenue === 0 && s.totalExpense > 0) {
+          ratioLabel = "収益未入力（赤字）";
+          barWidth = 100;
+          level = "over";
+          statusMsg = "収益が0円のため、費用が全額持ち出しの状態です";
+        } else {
+          ratio = (s.totalExpense / s.totalRevenue) * 100;
+          ratioLabel = ratio.toFixed(1) + "%";
+          barWidth = Math.min(100, ratio);
+          if (ratio > 100) {
+            level = "over";
+            statusMsg = `収益を ${(ratio - 100).toFixed(1)}% 超過しています（赤字）`;
+          } else if (ratio >= 80) {
+            level = "warn";
+            statusMsg = `収益の ${ratio.toFixed(1)}% を費用に使用（残り ${(100 - ratio).toFixed(1)}%）`;
+          } else {
+            level = "safe";
+            statusMsg = `健全な収支バランスです（収益の ${(100 - ratio).toFixed(1)}% が手元に残ります）`;
+          }
+        }
+
+        ratioPercentDisplay.textContent = ratioLabel;
+        ratioPercentDisplay.className = "ratio-value num " + level;
+        ratioBarFill.className = "progress-fill " + level;
+        ratioBarFill.style.width = barWidth + "%";
+        ratioBarTrack.setAttribute("aria-valuenow", Math.round(barWidth));
+        ratioStatusText.textContent = statusMsg;
+        ratioDetailText.textContent = `支出 ${formatYen(s.totalExpense)}円 / 収益 ${formatYen(s.totalRevenue)}円`;
+
+        // Global Limit Alert
+        const alertEl = document.getElementById("globalLimitAlert");
+        const alertText = document.getElementById("globalLimitAlertText");
+        if (s.overLimitSponsors.length > 0) {
+          const names = s.overLimitSponsors.map((x) => `「${x.name}」(${x.count}/${x.limit}社)`).join("、");
+          alertText.textContent = `上限社数を超えている協賛プランがあります：${names}`;
+          alertEl.classList.add("visible");
+        } else {
+          alertEl.classList.remove("visible");
+        }
+
+        // Section & Panel Subtotals
+        document.getElementById("revenueSectionTotal").textContent = `合計 ${formatYen(s.totalRevenue)}円`;
+        document.getElementById("expenseSectionTotal").textContent = `合計 ${formatYen(s.totalExpense)}円`;
+        document.getElementById("sponsorSubtotal").textContent = `${formatYen(s.sponsorSubtotal)}円`;
+        document.getElementById("boothSubtotal").textContent = `${formatYen(s.boothSubtotal)}円`;
+        document.getElementById("attendeeSubtotal").textContent = `${formatYen(s.attendeeSubtotal)}円`;
+        document.getElementById("cateringSubtotal").textContent = `${formatYen(s.cateringSubtotal)}円`;
+        document.getElementById("suppliesSubtotal").textContent = `${formatYen(s.suppliesSubtotal)}円`;
+        document.getElementById("othersSubtotal").textContent = `${formatYen(s.othersSubtotal)}円`;
+
+        // Booth & Attendee reference metrics
+        document.getElementById("totalBoothsCount").textContent = formatYen(s.totalBooths);
+        document.getElementById("totalTablesCount").textContent = formatYen(s.totalTables);
+        document.getElementById("totalAttendeesCount").textContent = formatYen(s.totalAttendees);
+
+        // Update individual row subtotals & sponsor limit badges in place
+        state.sponsors.forEach((item) => {
+          const row = document.querySelector(`[data-sponsor-id="${item.id}"]`);
+          if (!row) return;
+          const subEl = row.querySelector(".row-subtotal");
+          if (subEl) subEl.textContent = `${formatYen(item.price * item.count)}円`;
+
+          const hasLimit = item.limit !== null && item.limit !== undefined;
+          const isOver = hasLimit && item.count > item.limit;
+          row.classList.toggle("over-limit", isOver);
+
+          const badgeEl = row.querySelector(".limit-badge");
+          if (badgeEl && hasLimit) {
+            const rem = item.limit - item.count;
+            if (rem > 0) {
+              badgeEl.className = "limit-badge limit-ok";
+              badgeEl.textContent = `上限${item.limit}社 / 残り${rem}枠`;
+            } else if (rem === 0) {
+              badgeEl.className = "limit-badge limit-full";
+              badgeEl.textContent = `上限${item.limit}社 / 満枠（残り0枠）`;
+            } else {
+              badgeEl.className = "limit-badge limit-over";
+              badgeEl.textContent = `上限超過（${Math.abs(rem)}枠オーバー）`;
+            }
+          }
+
+          const alertMsg = row.querySelector(".limit-alert-msg");
+          if (alertMsg) {
+            if (isOver) {
+              alertMsg.style.display = "flex";
+              alertMsg.textContent = `⚠️ 上限（${item.limit}社）を ${item.count - item.limit}社 超えています！確定件数を見直してください。`;
+            } else {
+              alertMsg.style.display = "none";
+            }
+          }
+        });
+
+        state.booths.forEach((item) => {
+          const row = document.querySelector(`[data-booth-id="${item.id}"]`);
+          if (!row) return;
+          const subEl = row.querySelector(".row-subtotal");
+          if (subEl) subEl.textContent = `${formatYen(item.price * item.count)}円`;
+        });
+
+        state.attendees.forEach((item) => {
+          const row = document.querySelector(`[data-attendee-id="${item.id}"]`);
+          if (!row) return;
+          const subEl = row.querySelector(".row-subtotal");
+          if (subEl) subEl.textContent = `${formatYen(item.price * item.count)}円`;
+        });
+
+        document.getElementById("suppliesCountHint").textContent = `${state.supplies.length}行`;
+        document.getElementById("othersCountHint").textContent = `${state.others.length}行`;
+
+        saveState();
+      }
+
+      // Render Sponsor List
+      function renderSponsors() {
+        const container = document.getElementById("sponsorList");
+        container.innerHTML = "";
+
+        state.sponsors.forEach((item) => {
+          const hasLimit = item.limit !== null && item.limit !== undefined;
+          const isOver = hasLimit && item.count > item.limit;
+          const rem = hasLimit ? item.limit - item.count : null;
+
+          let badgeHtml = "";
+          if (hasLimit) {
+            let cls = "limit-ok";
+            let txt = `上限${item.limit}社 / 残り${rem}枠`;
+            if (rem === 0) {
+              cls = "limit-full";
+              txt = `上限${item.limit}社 / 満枠（残り0枠）`;
+            } else if (rem < 0) {
+              cls = "limit-over";
+              txt = `上限超過（${Math.abs(rem)}枠オーバー）`;
+            }
+            badgeHtml = `<span class="limit-badge ${cls}">${txt}</span>`;
+          }
+
+          const isEditing = editingSponsorId === item.id;
+          const editHtml = isEditing
+            ? `
+            <div class="sponsor-edit-box">
+              <div class="field-group">
+                <label>プラン名</label>
+                <input type="text" class="text-input edit-sp-name" value="${escapeHtml(item.name)}" />
+              </div>
+              <div class="field-group">
+                <label>単価（円）</label>
+                <input type="number" class="number-input edit-sp-price" min="0" step="500" value="${item.price}" />
+              </div>
+              <div class="field-group">
+                <label>上限（空欄＝無制限）</label>
+                <input type="number" class="number-input edit-sp-limit" min="1" step="1" value="${hasLimit ? item.limit : ""}" placeholder="なし" />
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-primary btn-sm btn-save-sp">保存</button>
+                <button type="button" class="btn btn-sm btn-cancel-sp">閉じる</button>
+              </div>
+            </div>`
+            : "";
+
+          const row = document.createElement("div");
+          row.className = "item-row" + (isOver ? " over-limit" : "");
+          row.dataset.sponsorId = item.id;
+          row.innerHTML = `
+            <div class="item-top">
+              <div class="item-info">
+                <div class="item-name-line">
+                  <span class="item-name">${escapeHtml(item.name)}</span>
+                  ${badgeHtml}
+                </div>
+                <div class="item-price-text num">
+                  単価：${formatYen(item.price)}円
+                  <span class="item-actions" style="display:inline-flex; margin-left:6px;">
+                    <button type="button" class="icon-action btn-edit-sp" title="プラン名・単価・上限を編集">編集</button>
+                    <button type="button" class="icon-action delete btn-delete-sp" title="このプランを削除">削除</button>
+                  </span>
+                </div>
+              </div>
+              <div class="item-controls">
+                <div class="stepper">
+                  <button type="button" class="stepper-btn btn-dec" aria-label="減らす">−</button>
+                  <input type="number" class="stepper-input num" min="0" step="1" value="${item.count}" aria-label="${escapeHtml(item.name)}の確定件数" />
+                  <button type="button" class="stepper-btn btn-inc" aria-label="増やす">＋</button>
+                </div>
+                <span class="unit-label">社</span>
+                <div class="row-subtotal num">${formatYen(item.price * item.count)}円</div>
+              </div>
+            </div>
+            <div class="limit-alert-msg" style="display:${isOver ? "flex" : "none"};">
+              ${isOver ? `⚠️ 上限（${item.limit}社）を ${item.count - item.limit}社 超えています！確定件数を見直してください。` : ""}
+            </div>
+            ${editHtml}
+          `;
+
+          const input = row.querySelector(".stepper-input");
+          row.querySelector(".btn-dec").addEventListener("click", () => {
+            item.count = Math.max(0, item.count - 1);
+            input.value = item.count;
+            updateCalculationsOnly();
+          });
+          row.querySelector(".btn-inc").addEventListener("click", () => {
+            item.count += 1;
+            input.value = item.count;
+            updateCalculationsOnly();
+          });
+          input.addEventListener("input", () => {
+            item.count = toNonNegativeInt(input.value);
+            updateCalculationsOnly();
+          });
+          input.addEventListener("blur", () => {
+            input.value = item.count;
+          });
+
+          row.querySelector(".btn-edit-sp").addEventListener("click", () => {
+            editingSponsorId = editingSponsorId === item.id ? null : item.id;
+            renderSponsors();
+          });
+
+          row.querySelector(".btn-delete-sp").addEventListener("click", () => {
+            if (confirm(`協賛プラン「${item.name}」を削除しますか？`)) {
+              state.sponsors = state.sponsors.filter((s) => s.id !== item.id);
+              if (editingSponsorId === item.id) editingSponsorId = null;
+              renderSponsors();
+              updateCalculationsOnly();
+            }
+          });
+
+          if (isEditing) {
+            row.querySelector(".btn-save-sp").addEventListener("click", () => {
+              const newName = row.querySelector(".edit-sp-name").value.trim();
+              const newPrice = toNonNegativeInt(row.querySelector(".edit-sp-price").value);
+              const rawLimit = row.querySelector(".edit-sp-limit").value.trim();
+              const newLimit = rawLimit === "" ? null : Math.max(1, toNonNegativeInt(rawLimit));
+              if (!newName) {
+                showToast("プラン名を入力してください");
+                return;
+              }
+              item.name = newName;
+              item.price = newPrice;
+              item.limit = newLimit;
+              editingSponsorId = null;
+              renderSponsors();
+              updateCalculationsOnly();
+              showToast("協賛プランを更新しました");
+            });
+            row.querySelector(".btn-cancel-sp").addEventListener("click", () => {
+              editingSponsorId = null;
+              renderSponsors();
+            });
+          }
+
+          container.appendChild(row);
+        });
+      }
+
+      // Render Booth List
+      function renderBooths() {
+        const container = document.getElementById("boothList");
+        container.innerHTML = "";
+
+        state.booths.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "item-row";
+          row.dataset.boothId = item.id;
+          row.innerHTML = `
+            <div class="item-top">
+              <div class="item-info">
+                <div class="item-name">${escapeHtml(item.name)}</div>
+                <div class="item-price-text num">単価：${formatYen(item.price)}円（長机 ${item.tablesPerBooth}台使用）</div>
+              </div>
+              <div class="item-controls">
+                <div class="stepper">
+                  <button type="button" class="stepper-btn btn-dec" aria-label="減らす">−</button>
+                  <input type="number" class="stepper-input num" min="0" step="1" value="${item.count}" aria-label="${escapeHtml(item.name)}の確定数" />
+                  <button type="button" class="stepper-btn btn-inc" aria-label="増やす">＋</button>
+                </div>
+                <span class="unit-label">枠</span>
+                <div class="row-subtotal num">${formatYen(item.price * item.count)}円</div>
+              </div>
+            </div>
+          `;
+
+          const input = row.querySelector(".stepper-input");
+          row.querySelector(".btn-dec").addEventListener("click", () => {
+            item.count = Math.max(0, item.count - 1);
+            input.value = item.count;
+            updateCalculationsOnly();
+          });
+          row.querySelector(".btn-inc").addEventListener("click", () => {
+            item.count += 1;
+            input.value = item.count;
+            updateCalculationsOnly();
+          });
+          input.addEventListener("input", () => {
+            item.count = toNonNegativeInt(input.value);
+            updateCalculationsOnly();
+          });
+          input.addEventListener("blur", () => {
+            input.value = item.count;
+          });
+
+          container.appendChild(row);
+        });
+      }
+
+      // Render Attendee List
+      function renderAttendees() {
+        const container = document.getElementById("attendeeList");
+        container.innerHTML = "";
+
+        state.attendees.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "item-row";
+          row.dataset.attendeeId = item.id;
+          row.innerHTML = `
+            <div class="item-top">
+              <div class="item-info">
+                <div class="item-name">${escapeHtml(item.name)}</div>
+                <div class="item-price-text num">単価：${formatYen(item.price)}円 / 人</div>
+              </div>
+              <div class="item-controls">
+                <div class="stepper">
+                  <button type="button" class="stepper-btn btn-dec" aria-label="減らす">−</button>
+                  <input type="number" class="stepper-input num" min="0" step="1" value="${item.count}" aria-label="${escapeHtml(item.name)}の人数" />
+                  <button type="button" class="stepper-btn btn-inc" aria-label="増やす">＋</button>
+                </div>
+                <span class="unit-label">名</span>
+                <div class="row-subtotal num">${formatYen(item.price * item.count)}円</div>
+              </div>
+            </div>
+          `;
+
+          const input = row.querySelector(".stepper-input");
+          row.querySelector(".btn-dec").addEventListener("click", () => {
+            item.count = Math.max(0, item.count - 1);
+            input.value = item.count;
+            updateCalculationsOnly();
+          });
+          row.querySelector(".btn-inc").addEventListener("click", () => {
+            item.count += 1;
+            input.value = item.count;
+            updateCalculationsOnly();
+          });
+          input.addEventListener("input", () => {
+            item.count = toNonNegativeInt(input.value);
+            updateCalculationsOnly();
+          });
+          input.addEventListener("blur", () => {
+            input.value = item.count;
+          });
+
+          container.appendChild(row);
+        });
+      }
+
+      // Render Dynamic Expense List (supplies / others)
+      function renderExpenseList(key, containerId, placeholders) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+        const list = state[key];
+
+        list.forEach((item, index) => {
+          const row = document.createElement("div");
+          row.className = "expense-row";
+          const ph = placeholders[index % placeholders.length];
+          row.innerHTML = `
+            <input type="text" class="text-input exp-name" placeholder="${ph}" value="${escapeHtml(item.name)}" aria-label="項目名" />
+            <div class="yen-input-box">
+              <input type="number" class="number-input num exp-amount" min="0" step="100" value="${item.amount === 0 ? "" : item.amount}" placeholder="0" aria-label="金額" />
+              <span class="yen-suffix">円</span>
+            </div>
+            <button type="button" class="btn btn-icon btn-del-exp" title="この行を削除" aria-label="行を削除">×</button>
+          `;
+
+          const nameInput = row.querySelector(".exp-name");
+          const amountInput = row.querySelector(".exp-amount");
+          const delBtn = row.querySelector(".btn-del-exp");
+
+          nameInput.addEventListener("input", () => {
+            item.name = nameInput.value;
+            saveState();
+          });
+
+          amountInput.addEventListener("input", () => {
+            item.amount = toNonNegativeInt(amountInput.value);
+            updateCalculationsOnly();
+          });
+
+          delBtn.addEventListener("click", () => {
+            if (list.length <= 1) {
+              item.name = "";
+              item.amount = 0;
+              renderExpenseList(key, containerId, placeholders);
+              updateCalculationsOnly();
+              return;
+            }
+            state[key] = list.filter((x) => x.id !== item.id);
+            renderExpenseList(key, containerId, placeholders);
+            updateCalculationsOnly();
+          });
+
+          container.appendChild(row);
+        });
+      }
+
+      function renderAll() {
+        renderSponsors();
+        renderBooths();
+        renderAttendees();
+        document.getElementById("cateringInput").value = state.catering;
+        renderExpenseList("supplies", "suppliesList", [
+          "例：印刷費・ポスター・POP",
+          "例：養生テープ・文房具・備品",
+          "例：装飾資材・備品"
+        ]);
+        renderExpenseList("others", "othersList", [
+          "例：会場設備・音響費",
+          "例：交通費・予備費",
+          "例：その他雑費"
+        ]);
+        updateCalculationsOnly();
+      }
+
+      // Build formatted text summary for clipboard
+      function buildSummaryText() {
+        const s = computeSummary();
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        const ratioText = s.totalRevenue > 0
+          ? `${((s.totalExpense / s.totalRevenue) * 100).toFixed(1)}%`
+          : (s.totalExpense > 0 ? "収益未入力" : "0.0%");
+
+        const lines = [
+          `【26Blabマルシェ 収支シミュレーション】(${dateStr})`,
+          `========================================`,
+          `■ 総収益：${formatYen(s.totalRevenue)}円`,
+          `■ 総費用：${formatYen(s.totalExpense)}円`,
+          `■ 最終収支（残り自由に使えるお金）：${s.netBalance > 0 ? "+" : ""}${formatYen(s.netBalance)}円（${s.netBalance >= 0 ? "黒字" : "赤字"}）`,
+          `■ 予算消化率：${ratioText}`,
+          `========================================`,
+          ``,
+          `【収益内訳】`,
+          `① 協賛プラン収益：${formatYen(s.sponsorSubtotal)}円`
+        ];
+
+        state.sponsors.forEach((sp) => {
+          const limitNote = sp.limit !== null ? ` [上限${sp.limit}社/残${sp.limit - sp.count}]` : "";
+          lines.push(`  ・${sp.name}：${formatYen(sp.price)}円 × ${sp.count}社 = ${formatYen(sp.price * sp.count)}円${limitNote}`);
+        });
+
+        lines.push(``);
+        lines.push(`② 出展費収益：${formatYen(s.boothSubtotal)}円（合計 ${s.totalBooths}ブース / 必要長机 ${s.totalTables}台）`);
+        state.booths.forEach((b) => {
+          lines.push(`  ・${b.name}：${formatYen(b.price)}円 × ${b.count}枠 = ${formatYen(b.price * b.count)}円`);
+        });
+
+        lines.push(``);
+        lines.push(`③ 参加費収益：${formatYen(s.attendeeSubtotal)}円（合計 ${s.totalAttendees}名）`);
+        state.attendees.forEach((a) => {
+          lines.push(`  ・${a.name}：${formatYen(a.price)}円 × ${a.count}名 = ${formatYen(a.price * a.count)}円`);
+        });
+
+        lines.push(``);
+        lines.push(`【費用内訳】`);
+        lines.push(`1. ケータリング費用：${formatYen(s.cateringSubtotal)}円`);
+        lines.push(`2. 諸備品購入費：${formatYen(s.suppliesSubtotal)}円`);
+        state.supplies.forEach((item, i) => {
+          if (item.name.trim() || item.amount > 0) {
+            lines.push(`  ・${item.name.trim() || `諸備品${i + 1}`}：${formatYen(item.amount)}円`);
+          }
+        });
+        lines.push(`3. その他費用：${formatYen(s.othersSubtotal)}円`);
+        state.others.forEach((item, i) => {
+          if (item.name.trim() || item.amount > 0) {
+            lines.push(`  ・${item.name.trim() || `その他${i + 1}`}：${formatYen(item.amount)}円`);
+          }
+        });
+
+        return lines.join("\n");
+      }
+
+      // Build CSV with UTF-8 BOM for Excel compatibility
+      function downloadCsv() {
+        const s = computeSummary();
+        const rows = [
+          ["区分", "カテゴリ", "項目名", "単価（円）", "数量", "上限", "小計（円）", "備考"]
+        ];
+
+        state.sponsors.forEach((sp) => {
+          rows.push([
+            "収益",
+            "協賛プラン",
+            sp.name,
+            sp.price,
+            sp.count,
+            sp.limit !== null ? sp.limit : "",
+            sp.price * sp.count,
+            sp.limit !== null ? `残り枠:${sp.limit - sp.count}` : ""
+          ]);
+        });
+
+        state.booths.forEach((b) => {
+          rows.push([
+            "収益",
+            "出展費",
+            b.name,
+            b.price,
+            b.count,
+            "",
+            b.price * b.count,
+            `長机${b.count * b.tablesPerBooth}台`
+          ]);
+        });
+
+        state.attendees.forEach((a) => {
+          rows.push(["収益", "参加費", a.name, a.price, a.count, "", a.price * a.count, ""]);
+        });
+
+        rows.push(["費用", "ケータリング費用", "ケータリング費用", "", "", "", s.cateringSubtotal, ""]);
+
+        state.supplies.forEach((item, i) => {
+          if (item.name.trim() || item.amount > 0) {
+            rows.push(["費用", "諸備品購入費", item.name.trim() || `諸備品${i + 1}`, "", "", "", toNonNegativeInt(item.amount), ""]);
+          }
+        });
+
+        state.others.forEach((item, i) => {
+          if (item.name.trim() || item.amount > 0) {
+            rows.push(["費用", "その他費用", item.name.trim() || `その他${i + 1}`, "", "", "", toNonNegativeInt(item.amount), ""]);
+          }
+        });
+
+        rows.push([]);
+        rows.push(["サマリー", "総収益", "", "", "", "", s.totalRevenue, ""]);
+        rows.push(["サマリー", "総費用", "", "", "", "", s.totalExpense, ""]);
+        rows.push(["サマリー", "最終収支（残り自由に使えるお金）", "", "", "", "", s.netBalance, s.netBalance >= 0 ? "黒字" : "赤字"]);
+        rows.push(["サマリー", "合計出展者（ブース）数", "", "", s.totalBooths, "", "", `必要長机:${s.totalTables}台`]);
+
+        const csvContent = "\uFEFF" + rows
+          .map((cols) => cols.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+          .join("\r\n");
+
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const now = new Date();
+        const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
+        a.href = url;
+        a.download = `26Blabマルシェ_収支_${stamp}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("CSVファイルをダウンロードしました");
+      }
+
+      // Event Bindings
+      function bindEvents() {
+        // Catering
+        const cateringInput = document.getElementById("cateringInput");
+        cateringInput.addEventListener("input", () => {
+          state.catering = toNonNegativeInt(cateringInput.value);
+          updateCalculationsOnly();
+        });
+        cateringInput.addEventListener("blur", () => {
+          cateringInput.value = state.catering;
+        });
+
+        document.querySelectorAll("[data-catering-delta]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const delta = parseInt(btn.dataset.cateringDelta, 10);
+            state.catering = Math.max(0, state.catering + delta);
+            cateringInput.value = state.catering;
+            updateCalculationsOnly();
+          });
+        });
+
+        // Add Sponsor Form
+        const addForm = document.getElementById("addSponsorForm");
+        document.getElementById("btnToggleAddSponsor").addEventListener("click", () => {
+          addForm.classList.toggle("open");
+          if (addForm.classList.contains("open")) {
+            document.getElementById("newSponsorName").focus();
+          }
+        });
+
+        document.getElementById("btnCancelAddSponsor").addEventListener("click", () => {
+          addForm.reset();
+          addForm.classList.remove("open");
+        });
+
+        addForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const name = document.getElementById("newSponsorName").value.trim();
+          const price = toNonNegativeInt(document.getElementById("newSponsorPrice").value);
+          const rawLimit = document.getElementById("newSponsorLimit").value.trim();
+          const limit = rawLimit === "" ? null : Math.max(1, toNonNegativeInt(rawLimit));
+
+          if (!name) {
+            showToast("協賛メニュー名を入力してください");
+            return;
+          }
+
+          state.sponsors.push({
+            id: uid("sp"),
+            name,
+            price,
+            count: 0,
+            limit
+          });
+
+          addForm.reset();
+          addForm.classList.remove("open");
+          renderSponsors();
+          updateCalculationsOnly();
+          showToast(`「${name}」を追加しました`);
+        });
+
+        // Add Expense Rows
+        document.getElementById("btnAddSupply").addEventListener("click", () => {
+          state.supplies.push({ id: uid("sup"), name: "", amount: 0 });
+          renderExpenseList("supplies", "suppliesList", [
+            "例：印刷費・ポスター・POP",
+            "例：養生テープ・文房具・備品",
+            "例：装飾資材・備品"
+          ]);
+          updateCalculationsOnly();
+        });
+
+        document.getElementById("btnAddOther").addEventListener("click", () => {
+          state.others.push({ id: uid("oth"), name: "", amount: 0 });
+          renderExpenseList("others", "othersList", [
+            "例：会場設備・音響費",
+            "例：交通費・予備費",
+            "例：その他雑費"
+          ]);
+          updateCalculationsOnly();
+        });
+
+        // Copy Text
+        document.getElementById("btnCopyText").addEventListener("click", async () => {
+          const text = buildSummaryText();
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast("収支内訳をクリップボードにコピーしました");
+          } catch (e) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            showToast("収支内訳をクリップボードにコピーしました");
+          }
+        });
+
+        // Export CSV
+        document.getElementById("btnExportCsv").addEventListener("click", downloadCsv);
+
+        // Reset
+        document.getElementById("btnReset").addEventListener("click", () => {
+          if (confirm("すべての入力内容を初期状態にリセットしますか？\n（追加した協賛メニューや入力金額も初期化されます）")) {
+            state = createDefaultState();
+            editingSponsorId = null;
+            localStorage.removeItem(STORAGE_KEY);
+            renderAll();
+            showToast("初期状態にリセットしました");
+          }
+        });
+      }
+
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
