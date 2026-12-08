@@ -461,7 +461,7 @@
       font-weight: 700;
     }
 
-    /* Panel Cards */
+    /* Panel Cards & Collapsible Toggles */
     .panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -471,7 +471,7 @@
     }
 
     .panel-header {
-      padding: 15px 18px;
+      padding: 14px 18px;
       border-bottom: 1px solid var(--border);
       background: var(--surface-subtle);
       display: flex;
@@ -479,6 +479,60 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .panel-header:hover {
+      background: #f1f5f9;
+    }
+
+    .panel.is-collapsed .panel-header {
+      border-bottom-color: transparent;
+    }
+
+    .panel-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .toggle-chevron {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+      transition: transform 0.2s ease, background-color 0.15s ease;
+    }
+
+    .panel.is-collapsed .panel-header .toggle-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .panel-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .panel-mini-meta {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     .panel-title {
@@ -497,6 +551,285 @@
 
     .panel-body {
       padding: 16px 18px;
+    }
+
+    .panel.is-collapsed .panel-body {
+      display: none;
+    }
+
+    /* Section Toggle All Controls */
+    .section-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-xs {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-xs:hover {
+      background: #f1f5f9;
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    /* Nested Sub-Toggle Groups */
+    .sub-group {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .sub-group + .sub-group {
+      margin-top: 10px;
+    }
+
+    .sub-group.has-over-limit {
+      border-color: var(--danger);
+    }
+
+    .sub-toggle-header {
+      width: 100%;
+      border: none;
+      background: var(--surface-subtle);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+      transition: background-color 0.15s ease;
+    }
+
+    .sub-toggle-header:hover {
+      background: #f1f5f9;
+    }
+
+    .sub-group.is-collapsed .sub-toggle-header {
+      background: var(--surface);
+    }
+
+    .sub-group.is-collapsed .sub-toggle-header:hover {
+      background: var(--surface-subtle);
+    }
+
+    .sub-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .sub-chevron {
+      font-size: 10px;
+      color: var(--text-muted);
+      display: inline-block;
+      transition: transform 0.2s ease;
+      width: 14px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .sub-group.is-collapsed .sub-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .sub-toggle-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .sub-toggle-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .sub-toggle-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .sub-toggle-subtotal {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--revenue);
+    }
+
+    .sub-group-body {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sub-group.is-collapsed .sub-group-body {
+      display: none;
+    }
+
+    /* Compact Floating Help Button & Modal Popup */
+    .help-fab {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+      z-index: 90;
+      transition: all 0.15s ease;
+      backdrop-filter: blur(4px);
+    }
+
+    .help-fab:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      transform: scale(1.08);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      max-width: 560px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+      border: 1px solid var(--border);
+      animation: modalIn 0.18s ease-out;
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+      z-index: 1;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .guide-block {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .guide-block h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .guide-block ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .modal-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      background: var(--surface-subtle);
     }
 
     /* Item Rows (Sponsor / Booth / Attendee) */
@@ -1026,14 +1359,24 @@
       <div class="column-stack">
         <div class="section-heading">
           <h2><span class="dot dot-revenue"></span>収益の部</h2>
-          <span class="section-total num" style="color: var(--revenue);" id="revenueSectionTotal">合計 0円</span>
+          <div class="section-controls">
+            <button type="button" class="btn-xs" data-toggle-all="revenue" data-expand="true">すべて開く</button>
+            <button type="button" class="btn-xs" data-toggle-all="revenue" data-expand="false">すべて閉じる</button>
+            <span class="section-total num" style="color: var(--revenue);" id="revenueSectionTotal">合計 0円</span>
+          </div>
         </div>
 
         <!-- ① 協賛プラン収益 -->
-        <section class="panel" aria-label="協賛プラン収益">
-          <div class="panel-header">
-            <h3 class="panel-title">① 協賛プラン収益</h3>
-            <span class="panel-subtotal revenue-text num" id="sponsorSubtotal">0円</span>
+        <section class="panel" data-panel-id="sponsor" data-section="revenue" aria-label="協賛プラン収益">
+          <div class="panel-header" role="button" tabindex="0" aria-expanded="true">
+            <div class="panel-header-left">
+              <span class="toggle-chevron" aria-hidden="true">▼</span>
+              <h3 class="panel-title">① 協賛プラン収益</h3>
+            </div>
+            <div class="panel-header-right">
+              <span class="panel-mini-meta num" id="sponsorCountMeta">0社</span>
+              <span class="panel-subtotal revenue-text num" id="sponsorSubtotal">0円</span>
+            </div>
           </div>
           <div class="panel-body">
             <div class="item-list" id="sponsorList"></div>
@@ -1065,10 +1408,16 @@
         </section>
 
         <!-- ② 出展費収益（長机プラン別） -->
-        <section class="panel" aria-label="出展費収益">
-          <div class="panel-header">
-            <h3 class="panel-title">② 出展費収益（長机プラン別）</h3>
-            <span class="panel-subtotal revenue-text num" id="boothSubtotal">0円</span>
+        <section class="panel" data-panel-id="booth" data-section="revenue" aria-label="出展費収益">
+          <div class="panel-header" role="button" tabindex="0" aria-expanded="true">
+            <div class="panel-header-left">
+              <span class="toggle-chevron" aria-hidden="true">▼</span>
+              <h3 class="panel-title">② 出展費収益（長机プラン別）</h3>
+            </div>
+            <div class="panel-header-right">
+              <span class="panel-mini-meta num" id="boothSummaryMeta">0ブース / 長机0台</span>
+              <span class="panel-subtotal revenue-text num" id="boothSubtotal">0円</span>
+            </div>
           </div>
           <div class="panel-body">
             <div class="item-list" id="boothList"></div>
@@ -1088,10 +1437,16 @@
         </section>
 
         <!-- ③ 参加費収益 -->
-        <section class="panel" aria-label="参加費収益">
-          <div class="panel-header">
-            <h3 class="panel-title">③ 参加費収益</h3>
-            <span class="panel-subtotal revenue-text num" id="attendeeSubtotal">0円</span>
+        <section class="panel" data-panel-id="attendee" data-section="revenue" aria-label="参加費収益">
+          <div class="panel-header" role="button" tabindex="0" aria-expanded="true">
+            <div class="panel-header-left">
+              <span class="toggle-chevron" aria-hidden="true">▼</span>
+              <h3 class="panel-title">③ 参加費収益</h3>
+            </div>
+            <div class="panel-header-right">
+              <span class="panel-mini-meta num" id="attendeeSummaryMeta">0名</span>
+              <span class="panel-subtotal revenue-text num" id="attendeeSubtotal">0円</span>
+            </div>
           </div>
           <div class="panel-body">
             <div class="item-list" id="attendeeList"></div>
@@ -1110,14 +1465,23 @@
       <div class="column-stack">
         <div class="section-heading">
           <h2><span class="dot dot-expense"></span>費用の部</h2>
-          <span class="section-total num" style="color: var(--expense);" id="expenseSectionTotal">合計 0円</span>
+          <div class="section-controls">
+            <button type="button" class="btn-xs" data-toggle-all="expense" data-expand="true">すべて開く</button>
+            <button type="button" class="btn-xs" data-toggle-all="expense" data-expand="false">すべて閉じる</button>
+            <span class="section-total num" style="color: var(--expense);" id="expenseSectionTotal">合計 0円</span>
+          </div>
         </div>
 
         <!-- 1. ケータリング費用 -->
-        <section class="panel" aria-label="ケータリング費用">
-          <div class="panel-header">
-            <h3 class="panel-title">1. ケータリング費用</h3>
-            <span class="panel-subtotal expense-text num" id="cateringSubtotal">240,000円</span>
+        <section class="panel" data-panel-id="catering" data-section="expense" aria-label="ケータリング費用">
+          <div class="panel-header" role="button" tabindex="0" aria-expanded="true">
+            <div class="panel-header-left">
+              <span class="toggle-chevron" aria-hidden="true">▼</span>
+              <h3 class="panel-title">1. ケータリング費用</h3>
+            </div>
+            <div class="panel-header-right">
+              <span class="panel-subtotal expense-text num" id="cateringSubtotal">240,000円</span>
+            </div>
           </div>
           <div class="panel-body">
             <div class="catering-input-wrap">
@@ -1135,10 +1499,16 @@
         </section>
 
         <!-- 2. 諸備品購入費 -->
-        <section class="panel" aria-label="諸備品購入費">
-          <div class="panel-header">
-            <h3 class="panel-title">2. 諸備品購入費</h3>
-            <span class="panel-subtotal expense-text num" id="suppliesSubtotal">0円</span>
+        <section class="panel" data-panel-id="supplies" data-section="expense" aria-label="諸備品購入費">
+          <div class="panel-header" role="button" tabindex="0" aria-expanded="true">
+            <div class="panel-header-left">
+              <span class="toggle-chevron" aria-hidden="true">▼</span>
+              <h3 class="panel-title">2. 諸備品購入費</h3>
+            </div>
+            <div class="panel-header-right">
+              <span class="panel-mini-meta num" id="suppliesMeta">2行</span>
+              <span class="panel-subtotal expense-text num" id="suppliesSubtotal">0円</span>
+            </div>
           </div>
           <div class="panel-body">
             <div class="expense-rows" id="suppliesList"></div>
@@ -1150,10 +1520,16 @@
         </section>
 
         <!-- 3. その他費用 -->
-        <section class="panel" aria-label="その他費用">
-          <div class="panel-header">
-            <h3 class="panel-title">3. その他費用</h3>
-            <span class="panel-subtotal expense-text num" id="othersSubtotal">0円</span>
+        <section class="panel" data-panel-id="others" data-section="expense" aria-label="その他費用">
+          <div class="panel-header" role="button" tabindex="0" aria-expanded="true">
+            <div class="panel-header-left">
+              <span class="toggle-chevron" aria-hidden="true">▼</span>
+              <h3 class="panel-title">3. その他費用</h3>
+            </div>
+            <div class="panel-header-right">
+              <span class="panel-mini-meta num" id="othersMeta">2行</span>
+              <span class="panel-subtotal expense-text num" id="othersSubtotal">0円</span>
+            </div>
           </div>
           <div class="panel-body">
             <div class="expense-rows" id="othersList"></div>
@@ -1169,9 +1545,58 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- Compact Floating Help Button -->
+  <button type="button" class="help-fab" id="btnOpenHelp" title="使い方を見る" aria-label="使い方ガイドを開く">?</button>
+
+  <!-- How-To-Use Modal Popup -->
+  <div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="helpModalTitle">💡 26Blabマルシェ 収支シミュレーターの使い方</h3>
+        <button type="button" class="modal-close" id="btnCloseHelp" aria-label="閉じる">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="guide-block">
+          <h4>1. 上部サマリーで残額をひと目で確認</h4>
+          <ul>
+            <li><strong>総収益・総費用・最終収支（残り自由に使えるお金）</strong>が入力と同時にリアルタイム更新されます。</li>
+            <li>最終収支は黒字（0円以上）なら<strong>青系</strong>、赤字（マイナス）なら<strong>赤系</strong>で強調されます。</li>
+            <li><strong>予算消化率バー</strong>で、収益に対して費用が何％を占めているか視覚的に確認できます。</li>
+          </ul>
+        </div>
+        <div class="guide-block">
+          <h4>2. トグル（開閉機能）でスクロールを最小限に</h4>
+          <ul>
+            <li>各項目（協賛・出展・参加費・ケータリング・諸備品・その他）の<strong>見出しをクリック</strong>すると開閉できます。閉じた状態でも小計と件数が確認できます。</li>
+            <li>「すべて開く / すべて閉じる」ボタンで一括操作も可能です。</li>
+            <li>協賛（CM枠 / ポスター・バナー等）、出展（長机1個 / 長机2個）、参加費（学生 / 社会人）などの<strong>場合分けごとにもサブトグル</strong>があるため、必要な項目だけ開いて入力できます。</li>
+          </ul>
+        </div>
+        <div class="guide-block">
+          <h4>3. 収益入力のポイント</h4>
+          <ul>
+            <li><strong>協賛プラン</strong>：上限のあるプラン（30秒CM＝4社、1分CM＝2社）は残り枠数を自動表示し、上限超過時は赤字で警告します。新しい協賛メニューの追加や単価編集も可能です。</li>
+            <li><strong>出展費</strong>：長机1個・2個プランの確定数を入力すると、合計ブース数と必要な長机の総数が自動算出されます。</li>
+          </ul>
+        </div>
+        <div class="guide-block">
+          <h4>4. 費用入力・データ保存・共有</h4>
+          <ul>
+            <li>ケータリング費用は初期値 <strong>240,000円</strong> が入っています（自由に変更可能）。諸備品・その他費用は行を自由に追加・削除できます。</li>
+            <li>入力内容はブラウザに<strong>自動保存</strong>されます。右上のボタンから「内訳テキストコピー」「CSV出力」「初期状態にリセット」が行えます。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary btn-sm" id="btnCloseHelpFooter">閉じる</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const STORAGE_KEY = "26blab_marche_budget_v1";
+      const UI_STORAGE_KEY = "26blab_marche_ui_v1";
 
       function createDefaultState() {
         return {
@@ -1203,9 +1628,93 @@
         };
       }
 
+      function createDefaultUiState() {
+        return {
+          panels: {
+            sponsor: true,
+            booth: true,
+            attendee: true,
+            catering: true,
+            supplies: true,
+            others: true
+          },
+          subGroups: {
+            "sp-grp-cm": true,
+            "sp-grp-banner": true,
+            "sp-grp-custom": false,
+            "booth-1": true,
+            "booth-2": true,
+            "att-student": true,
+            "att-adult": true
+          }
+        };
+      }
+
       let state = loadState();
+      let uiState = loadUiState();
       let editingSponsorId = null;
       let toastTimer = null;
+
+      function loadUiState() {
+        const def = createDefaultUiState();
+        try {
+          const raw = localStorage.getItem(UI_STORAGE_KEY);
+          if (!raw) return def;
+          const parsed = JSON.parse(raw);
+          return {
+            panels: Object.assign({}, def.panels, parsed.panels || {}),
+            subGroups: Object.assign({}, def.subGroups, parsed.subGroups || {})
+          };
+        } catch (e) {
+          return def;
+        }
+      }
+
+      function saveUiState() {
+        try {
+          localStorage.setItem(UI_STORAGE_KEY, JSON.stringify(uiState));
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      function applyPanelCollapseStates() {
+        document.querySelectorAll(".panel[data-panel-id]").forEach((panel) => {
+          const id = panel.dataset.panelId;
+          const isCollapsed = Boolean(uiState.panels[id]);
+          panel.classList.toggle("is-collapsed", isCollapsed);
+          const header = panel.querySelector(".panel-header");
+          if (header) header.setAttribute("aria-expanded", String(!isCollapsed));
+        });
+      }
+
+      function togglePanel(panelId) {
+        uiState.panels[panelId] = !uiState.panels[panelId];
+        applyPanelCollapseStates();
+        saveUiState();
+      }
+
+      function isSubGroupCollapsed(groupId) {
+        return Boolean(uiState.subGroups[groupId]);
+      }
+
+      function toggleSubGroup(groupId, groupEl, headerBtn) {
+        const nextCollapsed = !isSubGroupCollapsed(groupId);
+        uiState.subGroups[groupId] = nextCollapsed;
+        groupEl.classList.toggle("is-collapsed", nextCollapsed);
+        headerBtn.setAttribute("aria-expanded", String(!nextCollapsed));
+        saveUiState();
+      }
+
+      function getSponsorGroupKey(item) {
+        if (item.id === "sp-cm30" || item.id === "sp-cm60" || item.name.includes("CM") || item.name.includes("サイネージ")) {
+          return "sp-grp-cm";
+        }
+        if (item.id === "sp-poster" || item.id.startsWith("sp-banner-") || item.name.includes("ポスター") || item.name.includes("バナー")) {
+          return "sp-grp-banner";
+        }
+        return "sp-grp-custom";
+      }
 
       function loadState() {
         try {
@@ -1394,7 +1903,8 @@
           alertEl.classList.remove("visible");
         }
 
-        // Section & Panel Subtotals
+        // Section & Panel Subtotals & Header Mini-Meta
+        const totalSponsorCount = state.sponsors.reduce((sum, item) => sum + item.count, 0);
         document.getElementById("revenueSectionTotal").textContent = `合計 ${formatYen(s.totalRevenue)}円`;
         document.getElementById("expenseSectionTotal").textContent = `合計 ${formatYen(s.totalExpense)}円`;
         document.getElementById("sponsorSubtotal").textContent = `${formatYen(s.sponsorSubtotal)}円`;
@@ -1403,6 +1913,27 @@
         document.getElementById("cateringSubtotal").textContent = `${formatYen(s.cateringSubtotal)}円`;
         document.getElementById("suppliesSubtotal").textContent = `${formatYen(s.suppliesSubtotal)}円`;
         document.getElementById("othersSubtotal").textContent = `${formatYen(s.othersSubtotal)}円`;
+
+        const sponsorCountMeta = document.getElementById("sponsorCountMeta");
+        if (sponsorCountMeta) {
+          sponsorCountMeta.textContent = s.overLimitSponsors.length > 0
+            ? `${formatYen(totalSponsorCount)}社 / ⚠️上限超過`
+            : `${formatYen(totalSponsorCount)}社`;
+          sponsorCountMeta.style.color = s.overLimitSponsors.length > 0 ? "var(--danger)" : "";
+          sponsorCountMeta.style.borderColor = s.overLimitSponsors.length > 0 ? "var(--danger-border)" : "";
+        }
+        const boothSummaryMeta = document.getElementById("boothSummaryMeta");
+        if (boothSummaryMeta) {
+          boothSummaryMeta.textContent = `${formatYen(s.totalBooths)}ブース / 長机${formatYen(s.totalTables)}台`;
+        }
+        const attendeeSummaryMeta = document.getElementById("attendeeSummaryMeta");
+        if (attendeeSummaryMeta) {
+          attendeeSummaryMeta.textContent = `${formatYen(s.totalAttendees)}名`;
+        }
+        const suppliesMeta = document.getElementById("suppliesMeta");
+        if (suppliesMeta) suppliesMeta.textContent = `${state.supplies.length}行`;
+        const othersMeta = document.getElementById("othersMeta");
+        if (othersMeta) othersMeta.textContent = `${state.others.length}行`;
 
         // Booth & Attendee reference metrics
         document.getElementById("totalBoothsCount").textContent = formatYen(s.totalBooths);
@@ -1446,11 +1977,37 @@
           }
         });
 
+        // Update Sponsor Sub-Group Headers
+        ["sp-grp-cm", "sp-grp-banner", "sp-grp-custom"].forEach((grpKey) => {
+          const grpEl = document.querySelector(`[data-subgroup-id="${grpKey}"]`);
+          if (!grpEl) return;
+          const items = state.sponsors.filter((sp) => getSponsorGroupKey(sp) === grpKey);
+          const grpSum = items.reduce((sum, sp) => sum + sp.price * sp.count, 0);
+          const grpCount = items.reduce((sum, sp) => sum + sp.count, 0);
+          const hasOver = items.some((sp) => sp.limit !== null && sp.limit !== undefined && sp.count > sp.limit);
+          grpEl.classList.toggle("has-over-limit", hasOver);
+          const metaEl = grpEl.querySelector(".sub-toggle-meta");
+          const subEl = grpEl.querySelector(".sub-toggle-subtotal");
+          if (metaEl) {
+            metaEl.textContent = hasOver ? `${grpCount}社 / ⚠️上限超過` : `${grpCount}社`;
+            metaEl.style.color = hasOver ? "var(--danger)" : "";
+          }
+          if (subEl) subEl.textContent = `${formatYen(grpSum)}円`;
+        });
+
         state.booths.forEach((item) => {
           const row = document.querySelector(`[data-booth-id="${item.id}"]`);
           if (!row) return;
           const subEl = row.querySelector(".row-subtotal");
           if (subEl) subEl.textContent = `${formatYen(item.price * item.count)}円`;
+
+          const grpEl = document.querySelector(`[data-subgroup-id="${item.id}"]`);
+          if (grpEl) {
+            const metaEl = grpEl.querySelector(".sub-toggle-meta");
+            const grpSubEl = grpEl.querySelector(".sub-toggle-subtotal");
+            if (metaEl) metaEl.textContent = `${formatYen(item.count)}枠（長机${formatYen(item.count * item.tablesPerBooth)}台）`;
+            if (grpSubEl) grpSubEl.textContent = `${formatYen(item.price * item.count)}円`;
+          }
         });
 
         state.attendees.forEach((item) => {
@@ -1458,6 +2015,14 @@
           if (!row) return;
           const subEl = row.querySelector(".row-subtotal");
           if (subEl) subEl.textContent = `${formatYen(item.price * item.count)}円`;
+
+          const grpEl = document.querySelector(`[data-subgroup-id="${item.id}"]`);
+          if (grpEl) {
+            const metaEl = grpEl.querySelector(".sub-toggle-meta");
+            const grpSubEl = grpEl.querySelector(".sub-toggle-subtotal");
+            if (metaEl) metaEl.textContent = `${formatYen(item.count)}名`;
+            if (grpSubEl) grpSubEl.textContent = `${formatYen(item.price * item.count)}円`;
+          }
         });
 
         document.getElementById("suppliesCountHint").textContent = `${state.supplies.length}行`;
@@ -1466,154 +2031,217 @@
         saveState();
       }
 
-      // Render Sponsor List
+      // Helper to build a collapsible sub-group container
+      function createSubGroup(groupId, title, metaText, subtotalText, hasOverLimit) {
+        const collapsed = isSubGroupCollapsed(groupId);
+        const group = document.createElement("div");
+        group.className = "sub-group" + (collapsed ? " is-collapsed" : "") + (hasOverLimit ? " has-over-limit" : "");
+        group.dataset.subgroupId = groupId;
+
+        const headerBtn = document.createElement("button");
+        headerBtn.type = "button";
+        headerBtn.className = "sub-toggle-header";
+        headerBtn.setAttribute("aria-expanded", String(!collapsed));
+        headerBtn.innerHTML = `
+          <span class="sub-toggle-left">
+            <span class="sub-chevron" aria-hidden="true">▼</span>
+            <span class="sub-toggle-title">${escapeHtml(title)}</span>
+          </span>
+          <span class="sub-toggle-right">
+            <span class="sub-toggle-meta num">${escapeHtml(metaText)}</span>
+            <span class="sub-toggle-subtotal num">${escapeHtml(subtotalText)}</span>
+          </span>
+        `;
+
+        headerBtn.addEventListener("click", () => {
+          toggleSubGroup(groupId, group, headerBtn);
+        });
+
+        const body = document.createElement("div");
+        body.className = "sub-group-body";
+
+        group.appendChild(headerBtn);
+        group.appendChild(body);
+        return { group, body };
+      }
+
+      // Render Sponsor List (grouped with nested sub-toggles)
       function renderSponsors() {
         const container = document.getElementById("sponsorList");
         container.innerHTML = "";
 
-        state.sponsors.forEach((item) => {
-          const hasLimit = item.limit !== null && item.limit !== undefined;
-          const isOver = hasLimit && item.count > item.limit;
-          const rem = hasLimit ? item.limit - item.count : null;
+        const groupDefs = [
+          { key: "sp-grp-cm", title: "デジタルサイネージCM広告（上限あり）" },
+          { key: "sp-grp-banner", title: "ポスター・バナー広告" },
+          { key: "sp-grp-custom", title: "追加した協賛メニュー" }
+        ];
 
-          let badgeHtml = "";
-          if (hasLimit) {
-            let cls = "limit-ok";
-            let txt = `上限${item.limit}社 / 残り${rem}枠`;
-            if (rem === 0) {
-              cls = "limit-full";
-              txt = `上限${item.limit}社 / 満枠（残り0枠）`;
-            } else if (rem < 0) {
-              cls = "limit-over";
-              txt = `上限超過（${Math.abs(rem)}枠オーバー）`;
-            }
-            badgeHtml = `<span class="limit-badge ${cls}">${txt}</span>`;
-          }
+        groupDefs.forEach((def) => {
+          const items = state.sponsors.filter((sp) => getSponsorGroupKey(sp) === def.key);
+          if (items.length === 0) return;
 
-          const isEditing = editingSponsorId === item.id;
-          const editHtml = isEditing
-            ? `
-            <div class="sponsor-edit-box">
-              <div class="field-group">
-                <label>プラン名</label>
-                <input type="text" class="text-input edit-sp-name" value="${escapeHtml(item.name)}" />
-              </div>
-              <div class="field-group">
-                <label>単価（円）</label>
-                <input type="number" class="number-input edit-sp-price" min="0" step="500" value="${item.price}" />
-              </div>
-              <div class="field-group">
-                <label>上限（空欄＝無制限）</label>
-                <input type="number" class="number-input edit-sp-limit" min="1" step="1" value="${hasLimit ? item.limit : ""}" placeholder="なし" />
-              </div>
-              <div style="display:flex; gap:6px;">
-                <button type="button" class="btn btn-primary btn-sm btn-save-sp">保存</button>
-                <button type="button" class="btn btn-sm btn-cancel-sp">閉じる</button>
-              </div>
-            </div>`
-            : "";
+          const grpSum = items.reduce((sum, sp) => sum + sp.price * sp.count, 0);
+          const grpCount = items.reduce((sum, sp) => sum + sp.count, 0);
+          const hasOver = items.some((sp) => sp.limit !== null && sp.limit !== undefined && sp.count > sp.limit);
+          const metaText = hasOver ? `${grpCount}社 / ⚠️上限超過` : `${grpCount}社`;
 
-          const row = document.createElement("div");
-          row.className = "item-row" + (isOver ? " over-limit" : "");
-          row.dataset.sponsorId = item.id;
-          row.innerHTML = `
-            <div class="item-top">
-              <div class="item-info">
-                <div class="item-name-line">
-                  <span class="item-name">${escapeHtml(item.name)}</span>
-                  ${badgeHtml}
-                </div>
-                <div class="item-price-text num">
-                  単価：${formatYen(item.price)}円
-                  <span class="item-actions" style="display:inline-flex; margin-left:6px;">
-                    <button type="button" class="icon-action btn-edit-sp" title="プラン名・単価・上限を編集">編集</button>
-                    <button type="button" class="icon-action delete btn-delete-sp" title="このプランを削除">削除</button>
-                  </span>
-                </div>
-              </div>
-              <div class="item-controls">
-                <div class="stepper">
-                  <button type="button" class="stepper-btn btn-dec" aria-label="減らす">−</button>
-                  <input type="number" class="stepper-input num" min="0" step="1" value="${item.count}" aria-label="${escapeHtml(item.name)}の確定件数" />
-                  <button type="button" class="stepper-btn btn-inc" aria-label="増やす">＋</button>
-                </div>
-                <span class="unit-label">社</span>
-                <div class="row-subtotal num">${formatYen(item.price * item.count)}円</div>
-              </div>
-            </div>
-            <div class="limit-alert-msg" style="display:${isOver ? "flex" : "none"};">
-              ${isOver ? `⚠️ 上限（${item.limit}社）を ${item.count - item.limit}社 超えています！確定件数を見直してください。` : ""}
-            </div>
-            ${editHtml}
-          `;
+          const { group, body } = createSubGroup(def.key, def.title, metaText, `${formatYen(grpSum)}円`, hasOver);
 
-          const input = row.querySelector(".stepper-input");
-          row.querySelector(".btn-dec").addEventListener("click", () => {
-            item.count = Math.max(0, item.count - 1);
-            input.value = item.count;
-            updateCalculationsOnly();
-          });
-          row.querySelector(".btn-inc").addEventListener("click", () => {
-            item.count += 1;
-            input.value = item.count;
-            updateCalculationsOnly();
-          });
-          input.addEventListener("input", () => {
-            item.count = toNonNegativeInt(input.value);
-            updateCalculationsOnly();
-          });
-          input.addEventListener("blur", () => {
-            input.value = item.count;
-          });
+          items.forEach((item) => {
+            const hasLimit = item.limit !== null && item.limit !== undefined;
+            const isOver = hasLimit && item.count > item.limit;
+            const rem = hasLimit ? item.limit - item.count : null;
 
-          row.querySelector(".btn-edit-sp").addEventListener("click", () => {
-            editingSponsorId = editingSponsorId === item.id ? null : item.id;
-            renderSponsors();
-          });
-
-          row.querySelector(".btn-delete-sp").addEventListener("click", () => {
-            if (confirm(`協賛プラン「${item.name}」を削除しますか？`)) {
-              state.sponsors = state.sponsors.filter((s) => s.id !== item.id);
-              if (editingSponsorId === item.id) editingSponsorId = null;
-              renderSponsors();
-              updateCalculationsOnly();
-            }
-          });
-
-          if (isEditing) {
-            row.querySelector(".btn-save-sp").addEventListener("click", () => {
-              const newName = row.querySelector(".edit-sp-name").value.trim();
-              const newPrice = toNonNegativeInt(row.querySelector(".edit-sp-price").value);
-              const rawLimit = row.querySelector(".edit-sp-limit").value.trim();
-              const newLimit = rawLimit === "" ? null : Math.max(1, toNonNegativeInt(rawLimit));
-              if (!newName) {
-                showToast("プラン名を入力してください");
-                return;
+            let badgeHtml = "";
+            if (hasLimit) {
+              let cls = "limit-ok";
+              let txt = `上限${item.limit}社 / 残り${rem}枠`;
+              if (rem === 0) {
+                cls = "limit-full";
+                txt = `上限${item.limit}社 / 満枠（残り0枠）`;
+              } else if (rem < 0) {
+                cls = "limit-over";
+                txt = `上限超過（${Math.abs(rem)}枠オーバー）`;
               }
-              item.name = newName;
-              item.price = newPrice;
-              item.limit = newLimit;
-              editingSponsorId = null;
-              renderSponsors();
-              updateCalculationsOnly();
-              showToast("協賛プランを更新しました");
-            });
-            row.querySelector(".btn-cancel-sp").addEventListener("click", () => {
-              editingSponsorId = null;
-              renderSponsors();
-            });
-          }
+              badgeHtml = `<span class="limit-badge ${cls}">${txt}</span>`;
+            }
 
-          container.appendChild(row);
+            const isEditing = editingSponsorId === item.id;
+            const editHtml = isEditing
+              ? `
+              <div class="sponsor-edit-box">
+                <div class="field-group">
+                  <label>プラン名</label>
+                  <input type="text" class="text-input edit-sp-name" value="${escapeHtml(item.name)}" />
+                </div>
+                <div class="field-group">
+                  <label>単価（円）</label>
+                  <input type="number" class="number-input edit-sp-price" min="0" step="500" value="${item.price}" />
+                </div>
+                <div class="field-group">
+                  <label>上限（空欄＝無制限）</label>
+                  <input type="number" class="number-input edit-sp-limit" min="1" step="1" value="${hasLimit ? item.limit : ""}" placeholder="なし" />
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn btn-primary btn-sm btn-save-sp">保存</button>
+                  <button type="button" class="btn btn-sm btn-cancel-sp">閉じる</button>
+                </div>
+              </div>`
+              : "";
+
+            const row = document.createElement("div");
+            row.className = "item-row" + (isOver ? " over-limit" : "");
+            row.dataset.sponsorId = item.id;
+            row.innerHTML = `
+              <div class="item-top">
+                <div class="item-info">
+                  <div class="item-name-line">
+                    <span class="item-name">${escapeHtml(item.name)}</span>
+                    ${badgeHtml}
+                  </div>
+                  <div class="item-price-text num">
+                    単価：${formatYen(item.price)}円
+                    <span class="item-actions" style="display:inline-flex; margin-left:6px;">
+                      <button type="button" class="icon-action btn-edit-sp" title="プラン名・単価・上限を編集">編集</button>
+                      <button type="button" class="icon-action delete btn-delete-sp" title="このプランを削除">削除</button>
+                    </span>
+                  </div>
+                </div>
+                <div class="item-controls">
+                  <div class="stepper">
+                    <button type="button" class="stepper-btn btn-dec" aria-label="減らす">−</button>
+                    <input type="number" class="stepper-input num" min="0" step="1" value="${item.count}" aria-label="${escapeHtml(item.name)}の確定件数" />
+                    <button type="button" class="stepper-btn btn-inc" aria-label="増やす">＋</button>
+                  </div>
+                  <span class="unit-label">社</span>
+                  <div class="row-subtotal num">${formatYen(item.price * item.count)}円</div>
+                </div>
+              </div>
+              <div class="limit-alert-msg" style="display:${isOver ? "flex" : "none"};">
+                ${isOver ? `⚠️ 上限（${item.limit}社）を ${item.count - item.limit}社 超えています！確定件数を見直してください。` : ""}
+              </div>
+              ${editHtml}
+            `;
+
+            const input = row.querySelector(".stepper-input");
+            row.querySelector(".btn-dec").addEventListener("click", () => {
+              item.count = Math.max(0, item.count - 1);
+              input.value = item.count;
+              updateCalculationsOnly();
+            });
+            row.querySelector(".btn-inc").addEventListener("click", () => {
+              item.count += 1;
+              input.value = item.count;
+              updateCalculationsOnly();
+            });
+            input.addEventListener("input", () => {
+              item.count = toNonNegativeInt(input.value);
+              updateCalculationsOnly();
+            });
+            input.addEventListener("blur", () => {
+              input.value = item.count;
+            });
+
+            row.querySelector(".btn-edit-sp").addEventListener("click", () => {
+              editingSponsorId = editingSponsorId === item.id ? null : item.id;
+              renderSponsors();
+            });
+
+            row.querySelector(".btn-delete-sp").addEventListener("click", () => {
+              if (confirm(`協賛プラン「${item.name}」を削除しますか？`)) {
+                state.sponsors = state.sponsors.filter((s) => s.id !== item.id);
+                if (editingSponsorId === item.id) editingSponsorId = null;
+                renderSponsors();
+                updateCalculationsOnly();
+              }
+            });
+
+            if (isEditing) {
+              row.querySelector(".btn-save-sp").addEventListener("click", () => {
+                const newName = row.querySelector(".edit-sp-name").value.trim();
+                const newPrice = toNonNegativeInt(row.querySelector(".edit-sp-price").value);
+                const rawLimit = row.querySelector(".edit-sp-limit").value.trim();
+                const newLimit = rawLimit === "" ? null : Math.max(1, toNonNegativeInt(rawLimit));
+                if (!newName) {
+                  showToast("プラン名を入力してください");
+                  return;
+                }
+                item.name = newName;
+                item.price = newPrice;
+                item.limit = newLimit;
+                editingSponsorId = null;
+                renderSponsors();
+                updateCalculationsOnly();
+                showToast("協賛プランを更新しました");
+              });
+              row.querySelector(".btn-cancel-sp").addEventListener("click", () => {
+                editingSponsorId = null;
+                renderSponsors();
+              });
+            }
+
+            body.appendChild(row);
+          });
+
+          container.appendChild(group);
         });
       }
 
-      // Render Booth List
+      // Render Booth List (each plan has its own nested sub-toggle)
       function renderBooths() {
         const container = document.getElementById("boothList");
         container.innerHTML = "";
 
         state.booths.forEach((item) => {
+          const metaText = `${formatYen(item.count)}枠（長机${formatYen(item.count * item.tablesPerBooth)}台）`;
+          const { group, body } = createSubGroup(
+            item.id,
+            item.name,
+            metaText,
+            `${formatYen(item.price * item.count)}円`,
+            false
+          );
+
           const row = document.createElement("div");
           row.className = "item-row";
           row.dataset.boothId = item.id;
@@ -1621,7 +2249,7 @@
             <div class="item-top">
               <div class="item-info">
                 <div class="item-name">${escapeHtml(item.name)}</div>
-                <div class="item-price-text num">単価：${formatYen(item.price)}円（長机 ${item.tablesPerBooth}台使用）</div>
+                <div class="item-price-text num">単価：${formatYen(item.price)}円（1枠あたり長机 ${item.tablesPerBooth}台使用）</div>
               </div>
               <div class="item-controls">
                 <div class="stepper">
@@ -1654,16 +2282,25 @@
             input.value = item.count;
           });
 
-          container.appendChild(row);
+          body.appendChild(row);
+          container.appendChild(group);
         });
       }
 
-      // Render Attendee List
+      // Render Attendee List (each category has its own nested sub-toggle)
       function renderAttendees() {
         const container = document.getElementById("attendeeList");
         container.innerHTML = "";
 
         state.attendees.forEach((item) => {
+          const { group, body } = createSubGroup(
+            item.id,
+            item.name,
+            `${formatYen(item.count)}名`,
+            `${formatYen(item.price * item.count)}円`,
+            false
+          );
+
           const row = document.createElement("div");
           row.className = "item-row";
           row.dataset.attendeeId = item.id;
@@ -1704,7 +2341,8 @@
             input.value = item.count;
           });
 
-          container.appendChild(row);
+          body.appendChild(row);
+          container.appendChild(group);
         });
       }
 
@@ -1773,6 +2411,7 @@
           "例：交通費・予備費",
           "例：その他雑費"
         ]);
+        applyPanelCollapseStates();
         updateCalculationsOnly();
       }
 
@@ -1911,6 +2550,56 @@
 
       // Event Bindings
       function bindEvents() {
+        // Panel Toggles
+        document.querySelectorAll(".panel[data-panel-id] > .panel-header").forEach((header) => {
+          const panel = header.closest(".panel");
+          const panelId = panel.dataset.panelId;
+          header.addEventListener("click", () => togglePanel(panelId));
+          header.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              togglePanel(panelId);
+            }
+          });
+        });
+
+        // Expand / Collapse All per section
+        document.querySelectorAll("[data-toggle-all]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const section = btn.dataset.toggleAll;
+            const expand = btn.dataset.expand === "true";
+            const collapsed = !expand;
+            document.querySelectorAll(`.panel[data-section="${section}"]`).forEach((panel) => {
+              uiState.panels[panel.dataset.panelId] = collapsed;
+              panel.querySelectorAll(".sub-group[data-subgroup-id]").forEach((sg) => {
+                uiState.subGroups[sg.dataset.subgroupId] = collapsed;
+                sg.classList.toggle("is-collapsed", collapsed);
+                const sgHeader = sg.querySelector(".sub-toggle-header");
+                if (sgHeader) sgHeader.setAttribute("aria-expanded", String(!collapsed));
+              });
+            });
+            applyPanelCollapseStates();
+            saveUiState();
+          });
+        });
+
+        // Help Modal Popup
+        const helpModal = document.getElementById("helpModal");
+        const openHelp = () => helpModal.classList.add("open");
+        const closeHelp = () => helpModal.classList.remove("open");
+
+        document.getElementById("btnOpenHelp").addEventListener("click", openHelp);
+        document.getElementById("btnCloseHelp").addEventListener("click", closeHelp);
+        document.getElementById("btnCloseHelpFooter").addEventListener("click", closeHelp);
+        helpModal.addEventListener("click", (e) => {
+          if (e.target === helpModal) closeHelp();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && helpModal.classList.contains("open")) {
+            closeHelp();
+          }
+        });
+
         // Catering
         const cateringInput = document.getElementById("cateringInput");
         cateringInput.addEventListener("input", () => {
