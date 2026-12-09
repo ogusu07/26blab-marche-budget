@@ -1347,12 +1347,6 @@
       </div>
     </section>
 
-    <!-- Limit Exceeded Warning Banner -->
-    <div class="alert-banner" id="globalLimitAlert" role="alert">
-      <span>⚠️</span>
-      <span id="globalLimitAlertText">上限社数を超えている協賛プランがあります。件数をご確認ください。</span>
-    </div>
-
     <!-- Main Workspace -->
     <div class="workspace-grid">
       <!-- Left Column: Revenue -->
@@ -1366,12 +1360,12 @@
           </div>
         </div>
 
-        <!-- ① 協賛プラン収益 -->
-        <section class="panel" data-panel-id="sponsor" data-section="revenue" aria-label="協賛プラン収益">
+        <!-- ① 協賛収益（一括 10,000円/社） -->
+        <section class="panel" data-panel-id="sponsor" data-section="revenue" aria-label="協賛収益">
           <div class="panel-header" role="button" tabindex="0" aria-expanded="true">
             <div class="panel-header-left">
               <span class="toggle-chevron" aria-hidden="true">▼</span>
-              <h3 class="panel-title">① 協賛プラン収益</h3>
+              <h3 class="panel-title">① 協賛収益</h3>
             </div>
             <div class="panel-header-right">
               <span class="panel-mini-meta num" id="sponsorCountMeta">0社</span>
@@ -1379,30 +1373,24 @@
             </div>
           </div>
           <div class="panel-body">
-            <div class="item-list" id="sponsorList"></div>
-
-            <div class="add-panel">
-              <button type="button" class="btn btn-sm" id="btnToggleAddSponsor">＋ 新しい協賛メニューを追加</button>
-              <form class="add-sponsor-form" id="addSponsorForm">
-                <div class="add-form-grid">
-                  <div class="field-group">
-                    <label for="newSponsorName">協賛メニュー名</label>
-                    <input type="text" id="newSponsorName" class="text-input" placeholder="例：パンフレット広告枠" required />
+            <div class="item-list">
+              <div class="item-row" id="sponsorRow">
+                <div class="item-top">
+                  <div class="item-info">
+                    <div class="item-name">協賛（一括プラン）</div>
+                    <div class="item-price-text num">単価：10,000円 / 社</div>
                   </div>
-                  <div class="field-group">
-                    <label for="newSponsorPrice">単価（円）</label>
-                    <input type="number" id="newSponsorPrice" class="number-input" min="0" step="500" placeholder="10000" required />
-                  </div>
-                  <div class="field-group">
-                    <label for="newSponsorLimit">上限社数（空欄＝無制限）</label>
-                    <input type="number" id="newSponsorLimit" class="number-input" min="1" step="1" placeholder="なし" />
+                  <div class="item-controls">
+                    <div class="stepper">
+                      <button type="button" class="stepper-btn" id="btnSponsorDec" aria-label="減らす">−</button>
+                      <input type="number" class="stepper-input num" id="sponsorCountInput" min="0" step="1" value="0" aria-label="協賛社数" />
+                      <button type="button" class="stepper-btn" id="btnSponsorInc" aria-label="増やす">＋</button>
+                    </div>
+                    <span class="unit-label">社</span>
+                    <div class="row-subtotal num" id="sponsorRowSubtotal">0円</div>
                   </div>
                 </div>
-                <div class="add-form-actions">
-                  <button type="button" class="btn btn-sm" id="btnCancelAddSponsor">キャンセル</button>
-                  <button type="submit" class="btn btn-primary btn-sm">メニューを追加</button>
-                </div>
-              </form>
+              </div>
             </div>
           </div>
         </section>
@@ -1590,14 +1578,14 @@
           <ul>
             <li>各項目（協賛・出展・参加費・その他収益・ケータリング・諸備品・その他費用）の<strong>見出しをクリック</strong>すると開閉できます。閉じた状態でも小計と件数が確認できます。</li>
             <li>「すべて開く / すべて閉じる」ボタンで一括操作も可能です。</li>
-            <li>協賛の<strong>CM広告（1分 / 30秒）</strong>や<strong>バナー広告（大 / 中 / 小）</strong>のように選択肢が複数あるメニューにはサブトグルがあり、出展・参加費・ポスター掲示などは1回開けばそのまま入力できます。</li>
           </ul>
         </div>
         <div class="guide-block">
           <h4>3. 収益入力のポイント</h4>
           <ul>
-            <li><strong>協賛プラン</strong>：上限のあるプラン（30秒CM＝4社、1分CM＝2社）は残り枠数を自動表示し、上限超過時は赤字で警告します。新しい協賛メニューの追加や単価編集も可能です。</li>
-            <li><strong>出展費</strong>：長机1個・2個プランの確定数を入力すると、合計ブース数と必要な長机の総数が自動算出されます。</li>
+            <li><strong>協賛収益</strong>：1社あたり一括 <strong>10,000円</strong> で自動計算されます。確定社数を入力してください。</li>
+            <li><strong>出展費</strong>：長机1個（5,000円）・長机2個（10,000円）の確定数を入力すると、合計ブース数と必要な長机の総数が自動算出されます。</li>
+            <li><strong>参加費・その他収益</strong>：学生（500円）・社会人（2,000円）の人数や、その他の収入項目を自由に入力できます。</li>
           </ul>
         </div>
         <div class="guide-block">
@@ -1616,19 +1604,14 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "26blab_marche_budget_v1";
+      const STORAGE_KEY = "26blab_marche_budget_v2";
+      const LEGACY_STORAGE_KEY = "26blab_marche_budget_v1";
       const UI_STORAGE_KEY = "26blab_marche_ui_v1";
+      const SPONSOR_UNIT_PRICE = 10000;
 
       function createDefaultState() {
         return {
-          sponsors: [
-            { id: "sp-cm60", name: "デジタルサイネージCM広告（1分CM枠）", price: 30000, count: 0, limit: 2 },
-            { id: "sp-cm30", name: "デジタルサイネージCM広告（30秒CM枠）", price: 20000, count: 0, limit: 4 },
-            { id: "sp-poster", name: "ポスター掲示", price: 10000, count: 0, limit: null },
-            { id: "sp-banner-l", name: "バナー広告（大サイズ）", price: 10000, count: 0, limit: null },
-            { id: "sp-banner-m", name: "バナー広告（中サイズ）", price: 5000, count: 0, limit: null },
-            { id: "sp-banner-s", name: "バナー広告（小サイズ）", price: 3000, count: 0, limit: null }
-          ],
+          sponsorCount: 0,
           booths: [
             { id: "booth-1", name: "出展プラン（長机1個）", price: 5000, tablesPerBooth: 1, count: 0 },
             { id: "booth-2", name: "出展プラン（長机2個）", price: 10000, tablesPerBooth: 2, count: 0 }
@@ -1663,17 +1646,12 @@
             catering: true,
             supplies: true,
             others: true
-          },
-          subGroups: {
-            "sp-grp-cm": true,
-            "sp-grp-banner": true
           }
         };
       }
 
       let state = loadState();
       let uiState = loadUiState();
-      let editingSponsorId = null;
       let toastTimer = null;
 
       function loadUiState() {
@@ -1683,8 +1661,7 @@
           if (!raw) return def;
           const parsed = JSON.parse(raw);
           return {
-            panels: Object.assign({}, def.panels, parsed.panels || {}),
-            subGroups: Object.assign({}, def.subGroups, parsed.subGroups || {})
+            panels: Object.assign({}, def.panels, parsed.panels || {})
           };
         } catch (e) {
           return def;
@@ -1715,38 +1692,16 @@
         saveUiState();
       }
 
-      function isSubGroupCollapsed(groupId) {
-        return Boolean(uiState.subGroups[groupId]);
-      }
-
-      function toggleSubGroup(groupId, groupEl, headerBtn) {
-        const nextCollapsed = !isSubGroupCollapsed(groupId);
-        uiState.subGroups[groupId] = nextCollapsed;
-        groupEl.classList.toggle("is-collapsed", nextCollapsed);
-        headerBtn.setAttribute("aria-expanded", String(!nextCollapsed));
-        saveUiState();
-      }
-
-      function getSponsorGroupKey(item) {
-        if (item.id === "sp-cm30" || item.id === "sp-cm60" || item.name.includes("CM") || item.name.includes("サイネージ")) {
-          return "sp-grp-cm";
-        }
-        if (item.id.startsWith("sp-banner-") || item.name.includes("バナー")) {
-          return "sp-grp-banner";
-        }
-        return "sp-direct";
-      }
-
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
           if (!raw) return createDefaultState();
           const parsed = JSON.parse(raw);
-          if (!parsed || !Array.isArray(parsed.sponsors) || !Array.isArray(parsed.booths) || !Array.isArray(parsed.attendees)) {
+          if (!parsed || !Array.isArray(parsed.booths) || !Array.isArray(parsed.attendees)) {
             return createDefaultState();
           }
           return {
-            sponsors: parsed.sponsors,
+            sponsorCount: Number.isFinite(Number(parsed.sponsorCount)) ? Math.max(0, parseInt(parsed.sponsorCount, 10)) : 0,
             booths: parsed.booths,
             attendees: parsed.attendees,
             otherRevenues: Array.isArray(parsed.otherRevenues) && parsed.otherRevenues.length ? parsed.otherRevenues : createDefaultState().otherRevenues,
@@ -1803,7 +1758,8 @@
 
       // Compute all totals
       function computeSummary() {
-        const sponsorSubtotal = state.sponsors.reduce((sum, item) => sum + item.price * item.count, 0);
+        const sponsorCount = toNonNegativeInt(state.sponsorCount);
+        const sponsorSubtotal = sponsorCount * SPONSOR_UNIT_PRICE;
         const boothSubtotal = state.booths.reduce((sum, item) => sum + item.price * item.count, 0);
         const attendeeSubtotal = state.attendees.reduce((sum, item) => sum + item.price * item.count, 0);
         const otherRevenueSubtotal = state.otherRevenues.reduce((sum, item) => sum + toNonNegativeInt(item.amount), 0);
@@ -1819,11 +1775,9 @@
         const totalExpense = cateringSubtotal + suppliesSubtotal + othersSubtotal;
 
         const netBalance = totalRevenue - totalExpense;
-        const overLimitSponsors = state.sponsors.filter(
-          (item) => item.limit !== null && item.limit !== undefined && item.count > item.limit
-        );
 
         return {
+          sponsorCount,
           sponsorSubtotal,
           boothSubtotal,
           attendeeSubtotal,
@@ -1836,8 +1790,7 @@
           suppliesSubtotal,
           othersSubtotal,
           totalExpense,
-          netBalance,
-          overLimitSponsors
+          netBalance
         };
       }
 
@@ -1916,22 +1869,11 @@
         ratioStatusText.textContent = statusMsg;
         ratioDetailText.textContent = `支出 ${formatYen(s.totalExpense)}円 / 収益 ${formatYen(s.totalRevenue)}円`;
 
-        // Global Limit Alert
-        const alertEl = document.getElementById("globalLimitAlert");
-        const alertText = document.getElementById("globalLimitAlertText");
-        if (s.overLimitSponsors.length > 0) {
-          const names = s.overLimitSponsors.map((x) => `「${x.name}」(${x.count}/${x.limit}社)`).join("、");
-          alertText.textContent = `上限社数を超えている協賛プランがあります：${names}`;
-          alertEl.classList.add("visible");
-        } else {
-          alertEl.classList.remove("visible");
-        }
-
         // Section & Panel Subtotals & Header Mini-Meta
-        const totalSponsorCount = state.sponsors.reduce((sum, item) => sum + item.count, 0);
         document.getElementById("revenueSectionTotal").textContent = `合計 ${formatYen(s.totalRevenue)}円`;
         document.getElementById("expenseSectionTotal").textContent = `合計 ${formatYen(s.totalExpense)}円`;
         document.getElementById("sponsorSubtotal").textContent = `${formatYen(s.sponsorSubtotal)}円`;
+        document.getElementById("sponsorRowSubtotal").textContent = `${formatYen(s.sponsorSubtotal)}円`;
         document.getElementById("boothSubtotal").textContent = `${formatYen(s.boothSubtotal)}円`;
         document.getElementById("attendeeSubtotal").textContent = `${formatYen(s.attendeeSubtotal)}円`;
         document.getElementById("otherRevenueSubtotal").textContent = `${formatYen(s.otherRevenueSubtotal)}円`;
@@ -1941,11 +1883,7 @@
 
         const sponsorCountMeta = document.getElementById("sponsorCountMeta");
         if (sponsorCountMeta) {
-          sponsorCountMeta.textContent = s.overLimitSponsors.length > 0
-            ? `${formatYen(totalSponsorCount)}社 / ⚠️上限超過`
-            : `${formatYen(totalSponsorCount)}社`;
-          sponsorCountMeta.style.color = s.overLimitSponsors.length > 0 ? "var(--danger)" : "";
-          sponsorCountMeta.style.borderColor = s.overLimitSponsors.length > 0 ? "var(--danger-border)" : "";
+          sponsorCountMeta.textContent = `${formatYen(s.sponsorCount)}社`;
         }
         const boothSummaryMeta = document.getElementById("boothSummaryMeta");
         if (boothSummaryMeta) {
@@ -1967,61 +1905,6 @@
         document.getElementById("totalTablesCount").textContent = formatYen(s.totalTables);
         document.getElementById("totalAttendeesCount").textContent = formatYen(s.totalAttendees);
 
-        // Update individual row subtotals & sponsor limit badges in place
-        state.sponsors.forEach((item) => {
-          const row = document.querySelector(`[data-sponsor-id="${item.id}"]`);
-          if (!row) return;
-          const subEl = row.querySelector(".row-subtotal");
-          if (subEl) subEl.textContent = `${formatYen(item.price * item.count)}円`;
-
-          const hasLimit = item.limit !== null && item.limit !== undefined;
-          const isOver = hasLimit && item.count > item.limit;
-          row.classList.toggle("over-limit", isOver);
-
-          const badgeEl = row.querySelector(".limit-badge");
-          if (badgeEl && hasLimit) {
-            const rem = item.limit - item.count;
-            if (rem > 0) {
-              badgeEl.className = "limit-badge limit-ok";
-              badgeEl.textContent = `上限${item.limit}社 / 残り${rem}枠`;
-            } else if (rem === 0) {
-              badgeEl.className = "limit-badge limit-full";
-              badgeEl.textContent = `上限${item.limit}社 / 満枠（残り0枠）`;
-            } else {
-              badgeEl.className = "limit-badge limit-over";
-              badgeEl.textContent = `上限超過（${Math.abs(rem)}枠オーバー）`;
-            }
-          }
-
-          const alertMsg = row.querySelector(".limit-alert-msg");
-          if (alertMsg) {
-            if (isOver) {
-              alertMsg.style.display = "flex";
-              alertMsg.textContent = `⚠️ 上限（${item.limit}社）を ${item.count - item.limit}社 超えています！確定件数を見直してください。`;
-            } else {
-              alertMsg.style.display = "none";
-            }
-          }
-        });
-
-        // Update Sponsor Sub-Group Headers (CM & Banner only)
-        ["sp-grp-cm", "sp-grp-banner"].forEach((grpKey) => {
-          const grpEl = document.querySelector(`[data-subgroup-id="${grpKey}"]`);
-          if (!grpEl) return;
-          const items = state.sponsors.filter((sp) => getSponsorGroupKey(sp) === grpKey);
-          const grpSum = items.reduce((sum, sp) => sum + sp.price * sp.count, 0);
-          const grpCount = items.reduce((sum, sp) => sum + sp.count, 0);
-          const hasOver = items.some((sp) => sp.limit !== null && sp.limit !== undefined && sp.count > sp.limit);
-          grpEl.classList.toggle("has-over-limit", hasOver);
-          const metaEl = grpEl.querySelector(".sub-toggle-meta");
-          const subEl = grpEl.querySelector(".sub-toggle-subtotal");
-          if (metaEl) {
-            metaEl.textContent = hasOver ? `${grpCount}社 / ⚠️上限超過` : `${grpCount}社`;
-            metaEl.style.color = hasOver ? "var(--danger)" : "";
-          }
-          if (subEl) subEl.textContent = `${formatYen(grpSum)}円`;
-        });
-
         state.booths.forEach((item) => {
           const row = document.querySelector(`[data-booth-id="${item.id}"]`);
           if (!row) return;
@@ -2041,220 +1924,6 @@
         document.getElementById("othersCountHint").textContent = `${state.others.length}行`;
 
         saveState();
-      }
-
-      // Helper to build a collapsible sub-group container
-      function createSubGroup(groupId, title, metaText, subtotalText, hasOverLimit) {
-        const collapsed = isSubGroupCollapsed(groupId);
-        const group = document.createElement("div");
-        group.className = "sub-group" + (collapsed ? " is-collapsed" : "") + (hasOverLimit ? " has-over-limit" : "");
-        group.dataset.subgroupId = groupId;
-
-        const headerBtn = document.createElement("button");
-        headerBtn.type = "button";
-        headerBtn.className = "sub-toggle-header";
-        headerBtn.setAttribute("aria-expanded", String(!collapsed));
-        headerBtn.innerHTML = `
-          <span class="sub-toggle-left">
-            <span class="sub-chevron" aria-hidden="true">▼</span>
-            <span class="sub-toggle-title">${escapeHtml(title)}</span>
-          </span>
-          <span class="sub-toggle-right">
-            <span class="sub-toggle-meta num">${escapeHtml(metaText)}</span>
-            <span class="sub-toggle-subtotal num">${escapeHtml(subtotalText)}</span>
-          </span>
-        `;
-
-        headerBtn.addEventListener("click", () => {
-          toggleSubGroup(groupId, group, headerBtn);
-        });
-
-        const body = document.createElement("div");
-        body.className = "sub-group-body";
-
-        group.appendChild(headerBtn);
-        group.appendChild(body);
-        return { group, body };
-      }
-
-      // Helper to build a single sponsor item row
-      function buildSponsorRow(item) {
-        const hasLimit = item.limit !== null && item.limit !== undefined;
-        const isOver = hasLimit && item.count > item.limit;
-        const rem = hasLimit ? item.limit - item.count : null;
-
-        let badgeHtml = "";
-        if (hasLimit) {
-          let cls = "limit-ok";
-          let txt = `上限${item.limit}社 / 残り${rem}枠`;
-          if (rem === 0) {
-            cls = "limit-full";
-            txt = `上限${item.limit}社 / 満枠（残り0枠）`;
-          } else if (rem < 0) {
-            cls = "limit-over";
-            txt = `上限超過（${Math.abs(rem)}枠オーバー）`;
-          }
-          badgeHtml = `<span class="limit-badge ${cls}">${txt}</span>`;
-        }
-
-        const isEditing = editingSponsorId === item.id;
-        const editHtml = isEditing
-          ? `
-          <div class="sponsor-edit-box">
-            <div class="field-group">
-              <label>プラン名</label>
-              <input type="text" class="text-input edit-sp-name" value="${escapeHtml(item.name)}" />
-            </div>
-            <div class="field-group">
-              <label>単価（円）</label>
-              <input type="number" class="number-input edit-sp-price" min="0" step="500" value="${item.price}" />
-            </div>
-            <div class="field-group">
-              <label>上限（空欄＝無制限）</label>
-              <input type="number" class="number-input edit-sp-limit" min="1" step="1" value="${hasLimit ? item.limit : ""}" placeholder="なし" />
-            </div>
-            <div style="display:flex; gap:6px;">
-              <button type="button" class="btn btn-primary btn-sm btn-save-sp">保存</button>
-              <button type="button" class="btn btn-sm btn-cancel-sp">閉じる</button>
-            </div>
-          </div>`
-          : "";
-
-        const row = document.createElement("div");
-        row.className = "item-row" + (isOver ? " over-limit" : "");
-        row.dataset.sponsorId = item.id;
-        row.innerHTML = `
-          <div class="item-top">
-            <div class="item-info">
-              <div class="item-name-line">
-                <span class="item-name">${escapeHtml(item.name)}</span>
-                ${badgeHtml}
-              </div>
-              <div class="item-price-text num">
-                単価：${formatYen(item.price)}円
-                <span class="item-actions" style="display:inline-flex; margin-left:6px;">
-                  <button type="button" class="icon-action btn-edit-sp" title="プラン名・単価・上限を編集">編集</button>
-                  <button type="button" class="icon-action delete btn-delete-sp" title="このプランを削除">削除</button>
-                </span>
-              </div>
-            </div>
-            <div class="item-controls">
-              <div class="stepper">
-                <button type="button" class="stepper-btn btn-dec" aria-label="減らす">−</button>
-                <input type="number" class="stepper-input num" min="0" step="1" value="${item.count}" aria-label="${escapeHtml(item.name)}の確定件数" />
-                <button type="button" class="stepper-btn btn-inc" aria-label="増やす">＋</button>
-              </div>
-              <span class="unit-label">社</span>
-              <div class="row-subtotal num">${formatYen(item.price * item.count)}円</div>
-            </div>
-          </div>
-          <div class="limit-alert-msg" style="display:${isOver ? "flex" : "none"};">
-            ${isOver ? `⚠️ 上限（${item.limit}社）を ${item.count - item.limit}社 超えています！確定件数を見直してください。` : ""}
-          </div>
-          ${editHtml}
-        `;
-
-        const input = row.querySelector(".stepper-input");
-        row.querySelector(".btn-dec").addEventListener("click", () => {
-          item.count = Math.max(0, item.count - 1);
-          input.value = item.count;
-          updateCalculationsOnly();
-        });
-        row.querySelector(".btn-inc").addEventListener("click", () => {
-          item.count += 1;
-          input.value = item.count;
-          updateCalculationsOnly();
-        });
-        input.addEventListener("input", () => {
-          item.count = toNonNegativeInt(input.value);
-          updateCalculationsOnly();
-        });
-        input.addEventListener("blur", () => {
-          input.value = item.count;
-        });
-
-        row.querySelector(".btn-edit-sp").addEventListener("click", () => {
-          editingSponsorId = editingSponsorId === item.id ? null : item.id;
-          renderSponsors();
-        });
-
-        row.querySelector(".btn-delete-sp").addEventListener("click", () => {
-          if (confirm(`協賛プラン「${item.name}」を削除しますか？`)) {
-            state.sponsors = state.sponsors.filter((s) => s.id !== item.id);
-            if (editingSponsorId === item.id) editingSponsorId = null;
-            renderSponsors();
-            updateCalculationsOnly();
-          }
-        });
-
-        if (isEditing) {
-          row.querySelector(".btn-save-sp").addEventListener("click", () => {
-            const newName = row.querySelector(".edit-sp-name").value.trim();
-            const newPrice = toNonNegativeInt(row.querySelector(".edit-sp-price").value);
-            const rawLimit = row.querySelector(".edit-sp-limit").value.trim();
-            const newLimit = rawLimit === "" ? null : Math.max(1, toNonNegativeInt(rawLimit));
-            if (!newName) {
-              showToast("プラン名を入力してください");
-              return;
-            }
-            item.name = newName;
-            item.price = newPrice;
-            item.limit = newLimit;
-            editingSponsorId = null;
-            renderSponsors();
-            updateCalculationsOnly();
-            showToast("協賛プランを更新しました");
-          });
-          row.querySelector(".btn-cancel-sp").addEventListener("click", () => {
-            editingSponsorId = null;
-            renderSponsors();
-          });
-        }
-
-        return row;
-      }
-
-      // Render Sponsor List: sub-toggles only for multi-option menus (CM & Banner); single items directly editable
-      function renderSponsors() {
-        const container = document.getElementById("sponsorList");
-        container.innerHTML = "";
-
-        const cmItems = state.sponsors.filter((sp) => getSponsorGroupKey(sp) === "sp-grp-cm");
-        const bannerItems = state.sponsors.filter((sp) => getSponsorGroupKey(sp) === "sp-grp-banner");
-        const posterItems = state.sponsors.filter((sp) => getSponsorGroupKey(sp) === "sp-direct" && (sp.id === "sp-poster" || sp.name.includes("ポスター")));
-        const customDirectItems = state.sponsors.filter((sp) => getSponsorGroupKey(sp) === "sp-direct" && !(sp.id === "sp-poster" || sp.name.includes("ポスター")));
-
-        // a. CM広告 (sub-toggle)
-        if (cmItems.length > 0) {
-          const grpSum = cmItems.reduce((sum, sp) => sum + sp.price * sp.count, 0);
-          const grpCount = cmItems.reduce((sum, sp) => sum + sp.count, 0);
-          const hasOver = cmItems.some((sp) => sp.limit !== null && sp.limit !== undefined && sp.count > sp.limit);
-          const metaText = hasOver ? `${grpCount}社 / ⚠️上限超過` : `${grpCount}社`;
-          const { group, body } = createSubGroup("sp-grp-cm", "CM広告（1分 / 30秒）", metaText, `${formatYen(grpSum)}円`, hasOver);
-          cmItems.forEach((item) => body.appendChild(buildSponsorRow(item)));
-          container.appendChild(group);
-        }
-
-        // b. ポスター掲示 (single option -> direct input without extra toggle)
-        posterItems.forEach((item) => {
-          container.appendChild(buildSponsorRow(item));
-        });
-
-        // c. バナー広告 (sub-toggle)
-        if (bannerItems.length > 0) {
-          const grpSum = bannerItems.reduce((sum, sp) => sum + sp.price * sp.count, 0);
-          const grpCount = bannerItems.reduce((sum, sp) => sum + sp.count, 0);
-          const hasOver = bannerItems.some((sp) => sp.limit !== null && sp.limit !== undefined && sp.count > sp.limit);
-          const metaText = hasOver ? `${grpCount}社 / ⚠️上限超過` : `${grpCount}社`;
-          const { group, body } = createSubGroup("sp-grp-banner", "バナー広告（大 / 中 / 小）", metaText, `${formatYen(grpSum)}円`, hasOver);
-          bannerItems.forEach((item) => body.appendChild(buildSponsorRow(item)));
-          container.appendChild(group);
-        }
-
-        // Custom added items (direct input)
-        customDirectItems.forEach((item) => {
-          container.appendChild(buildSponsorRow(item));
-        });
       }
 
       // Render Booth List (directly editable once ② 出展費 panel is opened)
@@ -2408,7 +2077,7 @@
       }
 
       function renderAll() {
-        renderSponsors();
+        document.getElementById("sponsorCountInput").value = state.sponsorCount;
         renderBooths();
         renderAttendees();
         renderExpenseList("otherRevenues", "otherRevenueList", [
@@ -2450,13 +2119,9 @@
           `========================================`,
           ``,
           `【収益内訳】`,
-          `① 協賛プラン収益：${formatYen(s.sponsorSubtotal)}円`
+          `① 協賛収益：${formatYen(s.sponsorSubtotal)}円`,
+          `  ・協賛（一括）：${formatYen(SPONSOR_UNIT_PRICE)}円 × ${s.sponsorCount}社 = ${formatYen(s.sponsorSubtotal)}円`
         ];
-
-        state.sponsors.forEach((sp) => {
-          const limitNote = sp.limit !== null ? ` [上限${sp.limit}社/残${sp.limit - sp.count}]` : "";
-          lines.push(`  ・${sp.name}：${formatYen(sp.price)}円 × ${sp.count}社 = ${formatYen(sp.price * sp.count)}円${limitNote}`);
-        });
 
         lines.push(``);
         lines.push(`② 出展費収益：${formatYen(s.boothSubtotal)}円（合計 ${s.totalBooths}ブース / 必要長机 ${s.totalTables}台）`);
@@ -2501,21 +2166,18 @@
       function downloadCsv() {
         const s = computeSummary();
         const rows = [
-          ["区分", "カテゴリ", "項目名", "単価（円）", "数量", "上限", "小計（円）", "備考"]
+          ["区分", "カテゴリ", "項目名", "単価（円）", "数量", "小計（円）", "備考"]
         ];
 
-        state.sponsors.forEach((sp) => {
-          rows.push([
-            "収益",
-            "協賛プラン",
-            sp.name,
-            sp.price,
-            sp.count,
-            sp.limit !== null ? sp.limit : "",
-            sp.price * sp.count,
-            sp.limit !== null ? `残り枠:${sp.limit - sp.count}` : ""
-          ]);
-        });
+        rows.push([
+          "収益",
+          "協賛",
+          "協賛（一括）",
+          SPONSOR_UNIT_PRICE,
+          s.sponsorCount,
+          s.sponsorSubtotal,
+          ""
+        ]);
 
         state.booths.forEach((b) => {
           rows.push([
@@ -2524,41 +2186,40 @@
             b.name,
             b.price,
             b.count,
-            "",
             b.price * b.count,
             `長机${b.count * b.tablesPerBooth}台`
           ]);
         });
 
         state.attendees.forEach((a) => {
-          rows.push(["収益", "参加費", a.name, a.price, a.count, "", a.price * a.count, ""]);
+          rows.push(["収益", "参加費", a.name, a.price, a.count, a.price * a.count, ""]);
         });
 
         state.otherRevenues.forEach((item, i) => {
           if (item.name.trim() || item.amount > 0) {
-            rows.push(["収益", "その他収益", item.name.trim() || `その他収益${i + 1}`, "", "", "", toNonNegativeInt(item.amount), ""]);
+            rows.push(["収益", "その他収益", item.name.trim() || `その他収益${i + 1}`, "", "", toNonNegativeInt(item.amount), ""]);
           }
         });
 
-        rows.push(["費用", "ケータリング費用", "ケータリング費用", "", "", "", s.cateringSubtotal, ""]);
+        rows.push(["費用", "ケータリング費用", "ケータリング費用", "", "", s.cateringSubtotal, ""]);
 
         state.supplies.forEach((item, i) => {
           if (item.name.trim() || item.amount > 0) {
-            rows.push(["費用", "諸備品購入費", item.name.trim() || `諸備品${i + 1}`, "", "", "", toNonNegativeInt(item.amount), ""]);
+            rows.push(["費用", "諸備品購入費", item.name.trim() || `諸備品${i + 1}`, "", "", toNonNegativeInt(item.amount), ""]);
           }
         });
 
         state.others.forEach((item, i) => {
           if (item.name.trim() || item.amount > 0) {
-            rows.push(["費用", "その他費用", item.name.trim() || `その他${i + 1}`, "", "", "", toNonNegativeInt(item.amount), ""]);
+            rows.push(["費用", "その他費用", item.name.trim() || `その他${i + 1}`, "", "", toNonNegativeInt(item.amount), ""]);
           }
         });
 
         rows.push([]);
-        rows.push(["サマリー", "総収益", "", "", "", "", s.totalRevenue, ""]);
-        rows.push(["サマリー", "総費用", "", "", "", "", s.totalExpense, ""]);
-        rows.push(["サマリー", "最終収支（残り自由に使えるお金）", "", "", "", "", s.netBalance, s.netBalance >= 0 ? "黒字" : "赤字"]);
-        rows.push(["サマリー", "合計出展者（ブース）数", "", "", s.totalBooths, "", "", `必要長机:${s.totalTables}台`]);
+        rows.push(["サマリー", "総収益", "", "", "", s.totalRevenue, ""]);
+        rows.push(["サマリー", "総費用", "", "", "", s.totalExpense, ""]);
+        rows.push(["サマリー", "最終収支（残り自由に使えるお金）", "", "", "", s.netBalance, s.netBalance >= 0 ? "黒字" : "赤字"]);
+        rows.push(["サマリー", "合計出展者（ブース）数", "", "", s.totalBooths, "", `必要長机:${s.totalTables}台`]);
 
         const csvContent = "\uFEFF" + rows
           .map((cols) => cols.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
@@ -2601,16 +2262,30 @@
             const collapsed = !expand;
             document.querySelectorAll(`.panel[data-section="${section}"]`).forEach((panel) => {
               uiState.panels[panel.dataset.panelId] = collapsed;
-              panel.querySelectorAll(".sub-group[data-subgroup-id]").forEach((sg) => {
-                uiState.subGroups[sg.dataset.subgroupId] = collapsed;
-                sg.classList.toggle("is-collapsed", collapsed);
-                const sgHeader = sg.querySelector(".sub-toggle-header");
-                if (sgHeader) sgHeader.setAttribute("aria-expanded", String(!collapsed));
-              });
             });
             applyPanelCollapseStates();
             saveUiState();
           });
+        });
+
+        // Sponsor (flat 10,000 yen per company)
+        const sponsorInput = document.getElementById("sponsorCountInput");
+        document.getElementById("btnSponsorDec").addEventListener("click", () => {
+          state.sponsorCount = Math.max(0, state.sponsorCount - 1);
+          sponsorInput.value = state.sponsorCount;
+          updateCalculationsOnly();
+        });
+        document.getElementById("btnSponsorInc").addEventListener("click", () => {
+          state.sponsorCount += 1;
+          sponsorInput.value = state.sponsorCount;
+          updateCalculationsOnly();
+        });
+        sponsorInput.addEventListener("input", () => {
+          state.sponsorCount = toNonNegativeInt(sponsorInput.value);
+          updateCalculationsOnly();
+        });
+        sponsorInput.addEventListener("blur", () => {
+          sponsorInput.value = state.sponsorCount;
         });
 
         // Help Modal Popup
@@ -2647,47 +2322,6 @@
             cateringInput.value = state.catering;
             updateCalculationsOnly();
           });
-        });
-
-        // Add Sponsor Form
-        const addForm = document.getElementById("addSponsorForm");
-        document.getElementById("btnToggleAddSponsor").addEventListener("click", () => {
-          addForm.classList.toggle("open");
-          if (addForm.classList.contains("open")) {
-            document.getElementById("newSponsorName").focus();
-          }
-        });
-
-        document.getElementById("btnCancelAddSponsor").addEventListener("click", () => {
-          addForm.reset();
-          addForm.classList.remove("open");
-        });
-
-        addForm.addEventListener("submit", (e) => {
-          e.preventDefault();
-          const name = document.getElementById("newSponsorName").value.trim();
-          const price = toNonNegativeInt(document.getElementById("newSponsorPrice").value);
-          const rawLimit = document.getElementById("newSponsorLimit").value.trim();
-          const limit = rawLimit === "" ? null : Math.max(1, toNonNegativeInt(rawLimit));
-
-          if (!name) {
-            showToast("協賛メニュー名を入力してください");
-            return;
-          }
-
-          state.sponsors.push({
-            id: uid("sp"),
-            name,
-            price,
-            count: 0,
-            limit
-          });
-
-          addForm.reset();
-          addForm.classList.remove("open");
-          renderSponsors();
-          updateCalculationsOnly();
-          showToast(`「${name}」を追加しました`);
         });
 
         // Add Other Revenue Rows
@@ -2746,10 +2380,10 @@
 
         // Reset
         document.getElementById("btnReset").addEventListener("click", () => {
-          if (confirm("すべての入力内容を初期状態にリセットしますか？\n（追加した協賛メニューや入力金額も初期化されます）")) {
+          if (confirm("すべての入力内容を初期状態にリセットしますか？")) {
             state = createDefaultState();
-            editingSponsorId = null;
             localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(LEGACY_STORAGE_KEY);
             renderAll();
             showToast("初期状態にリセットしました");
           }
